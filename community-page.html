@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Community &bull; KENTAS LOUNGE</title>
+  <style>
+    :root{ --bg0:#0b0610; --bg1:#12061a; --pink:#ff4fd8; --pink2:#ff2aa1; --text:#fff1fb; --muted:rgba(255,241,251,.78); --stroke:rgba(255,255,255,.14); --panel:rgba(18,8,24,.58); }
+    *{box-sizing:border-box} html,body{min-height:100%;margin:0;}
+    body{font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;color:var(--text);background:radial-gradient(1100px 650px at 50% 35%,rgba(255,79,216,.18),transparent 55%),radial-gradient(900px 600px at 70% 20%,rgba(255,42,161,.12),transparent 60%),linear-gradient(180deg,var(--bg0),var(--bg1));overflow-x:hidden;}
+    canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.9;pointer-events:none;}
+    header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:18px 22px;z-index:20;}
+    .logoMark{width:34px;height:34px;border-radius:10px;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),transparent 45%),linear-gradient(135deg,rgba(255,79,216,.95),rgba(255,42,161,.75));border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(255,79,216,.18);overflow:hidden;flex-shrink:0;}
+    nav{display:flex;gap:14px;align-items:center;font-size:13px;text-transform:uppercase;letter-spacing:.12em;}
+    nav a{color:rgba(255,241,251,.86);text-decoration:none;padding:8px 10px;border-radius:999px;transition:.2s ease;}
+    nav a:hover{background:rgba(255,255,255,.06);}
+    .brand-wrap{position:relative;}
+    .brand-btn{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.6px;background:none;border:none;color:var(--text);cursor:pointer;padding:4px 8px 4px 0;border-radius:10px;transition:.2s ease;}
+    .brand-btn:hover{background:rgba(255,255,255,.06);}
+    .acct-dropdown{position:absolute;top:calc(100% + 10px);left:0;min-width:210px;background:rgba(14,6,22,.97);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:10px;z-index:100;display:none;backdrop-filter:blur(16px);box-shadow:0 24px 60px rgba(0,0,0,.6);}
+    .acct-dropdown.open{display:block;}
+    .acct-link{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:12px;color:var(--text);text-decoration:none;font-size:13px;font-weight:700;transition:.15s ease;cursor:pointer;border:none;background:none;width:100%;text-align:left;}
+    .acct-link:hover{background:rgba(255,255,255,.07);}
+    .acct-link.danger{color:#ff9090;}
+    .badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:999px;font-weight:900;letter-spacing:.04em;vertical-align:middle;margin-left:3px;}
+    .badge-dev{background:linear-gradient(135deg,rgba(255,79,216,.95),rgba(255,42,161,.80));color:#1a0714;}
+    .badge-mod{background:linear-gradient(135deg,rgba(80,180,255,.9),rgba(40,120,255,.8));color:#fff;}
+    .badge-owner{background:linear-gradient(135deg,rgba(255,200,50,.95),rgba(255,150,0,.8));color:#1a0714;}
+    footer{text-align:center;padding:24px;color:rgba(255,241,251,.4);font-size:12px;letter-spacing:.06em;text-transform:uppercase;position:relative;z-index:1;}
+    @media(max-width:580px){nav{display:none;} .layout{flex-direction:column;}}
+    main{min-height:100vh;padding:110px 22px 80px;position:relative;z-index:1;width:min(980px,100%);margin:0 auto;}
+    /* Banner */
+    .comm-banner{border:1px solid rgba(255,255,255,.16);background:var(--panel);border-radius:22px;padding:24px;backdrop-filter:blur(10px);margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+    .comm-banner-left{display:flex;align-items:center;gap:16px;}
+    .comm-big-icon{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,rgba(255,79,216,.85),rgba(255,42,161,.7));display:flex;align-items:center;justify-content:center;font-size:30px;flex-shrink:0;}
+    .comm-title{font-size:24px;font-weight:1000;margin:0 0 3px;}
+    .comm-owner-line{font-size:12px;color:rgba(255,79,216,.8);font-weight:700;margin-bottom:4px;}
+    .comm-desc-banner{font-size:13px;color:var(--muted);margin:0;max-width:480px;}
+    .comm-stats-banner{font-size:13px;color:rgba(255,241,251,.5);margin-top:6px;display:flex;gap:16px;}
+    .join-btn{padding:10px 22px;border-radius:12px;border:none;background:linear-gradient(135deg,rgba(255,79,216,.95),rgba(255,42,161,.8));color:#1a0714;font-weight:900;font-size:13px;cursor:pointer;transition:.15s;white-space:nowrap;}
+    .join-btn:hover{opacity:.9;}
+    .join-btn.leave{background:rgba(255,255,255,.08);border:1px solid var(--stroke);color:var(--text);}
+    /* Layout */
+    .layout{display:flex;gap:18px;align-items:flex-start;}
+    .feed-col{flex:1;min-width:0;}
+    .side-col{width:280px;flex-shrink:0;}
+    /* Post form */
+    .post-form{border:1px solid var(--stroke);background:var(--panel);border-radius:20px;padding:18px;margin-bottom:16px;backdrop-filter:blur(8px);}
+    .post-form h3{font-size:15px;font-weight:900;margin:0 0 14px;}
+    .post-form input,.post-form textarea{width:100%;padding:10px 13px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.22);color:var(--text);font-size:13px;outline:none;margin-bottom:10px;font-family:inherit;}
+    .post-form input:focus,.post-form textarea:focus{border-color:rgba(255,79,216,.4);}
+    .post-form textarea{resize:vertical;min-height:70px;}
+    .form-row{display:flex;gap:8px;align-items:center;}
+    .post-btn{padding:10px 20px;border-radius:11px;border:none;background:linear-gradient(135deg,rgba(255,79,216,.95),rgba(255,42,161,.8));color:#1a0714;font-weight:900;font-size:13px;cursor:pointer;}
+    .media-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--stroke);background:rgba(255,255,255,.06);color:var(--text);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .media-preview{margin-bottom:10px;border-radius:12px;overflow:hidden;border:1px solid var(--stroke);position:relative;}
+    .media-preview img,.media-preview video{display:block;width:100%;max-height:200px;object-fit:cover;}
+    .media-remove{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.7);border:none;color:#fff;border-radius:50%;width:24px;height:24px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;}
+    /* Post card */
+    .post-card{border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.04);border-radius:18px;padding:16px;margin-bottom:12px;}
+    .post-card.pinned{border-color:rgba(255,130,220,.4);background:rgba(255,100,200,.05);}
+    .pinned-label{font-size:11px;font-weight:900;color:#ffb3f0;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:5px;}
+    .post-header{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+    .post-av{width:26px;height:26px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,79,216,.35);flex-shrink:0;}
+    .post-av-init{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,rgba(255,79,216,.85),rgba(255,42,161,.7));display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#1a0714;flex-shrink:0;}
+    .post-user{font-weight:900;font-size:13px;color:var(--text);text-decoration:none;}
+    .post-user:hover{text-decoration:underline;color:var(--pink);}
+    .post-time{font-size:11px;color:rgba(255,241,251,.45);margin-left:auto;}
+    .post-title-cp{font-size:16px;font-weight:1000;margin:0 0 6px;}
+    .post-body-cp{font-size:13px;color:rgba(255,241,251,.85);line-height:1.6;white-space:pre-wrap;}
+    .media-block{margin-top:10px;border-radius:14px;overflow:hidden;border:1px solid var(--stroke);}
+    .media-block img,.media-block video{display:block;width:100%;height:auto;}
+    .post-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+    .action-btn{padding:6px 13px;border-radius:9px;border:1px solid var(--stroke);background:rgba(255,255,255,.05);color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;transition:.15s;}
+    .action-btn:hover{background:rgba(255,255,255,.1);color:var(--text);}
+    .action-btn.pin-active{color:#ffb3f0;border-color:rgba(255,130,220,.4);}
+    .action-btn.danger{color:#ff8080;border-color:rgba(255,80,80,.3);}
+    /* Sidebar cards */
+    .side-card{border:1px solid var(--stroke);background:var(--panel);border-radius:18px;padding:16px;backdrop-filter:blur(8px);margin-bottom:14px;}
+    .side-card h3{font-size:14px;font-weight:900;margin:0 0 12px;display:flex;align-items:center;gap:6px;}
+    .member-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13px;}
+    .member-item:last-child{border-bottom:none;}
+    .member-link{font-weight:700;text-decoration:none;color:var(--text);flex:1;}
+    .member-link:hover{color:var(--pink);text-decoration:underline;}
+    .remove-member-btn{padding:4px 10px;border-radius:8px;border:1px solid rgba(255,80,80,.3);background:rgba(255,80,80,.08);color:#ff8080;font-size:11px;font-weight:700;cursor:pointer;}
+    .empty-feed{color:var(--muted);font-size:14px;padding:24px;text-align:center;border:1px dashed rgba(255,255,255,.15);border-radius:16px;}
+    .banned-note{font-size:13px;color:#ff8080;padding:16px;border:1px solid rgba(255,80,80,.3);border-radius:14px;background:rgba(255,80,80,.06);margin-bottom:16px;}
+    .not-found-msg{font-size:18px;color:#ff8080;padding:40px;text-align:center;}
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+  <header>
+    <div class="brand-wrap">
+      <button class="brand-btn" id="brandBtn" aria-haspopup="true" aria-expanded="false">
+        <div class="logoMark" id="navAvatar"></div>
+        <div>Menu</div>
+      </button>
+      <div class="acct-dropdown" id="acctDropdown"></div>
+    </div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="socials.html">Socials</a>
+      <a href="community.html">Community</a>
+      <a href="communities.html">Communities</a>
+      <a href="developer-panel.html">Developer Panel</a>
+    </nav>
+    <div></div>
+  </header>
+
+  <main id="mainArea">
+    <p style="color:var(--muted);text-align:center;padding:60px;">Loading community...</p>
+  </main>
+
+  <footer>&copy; 2026 KENTAS LOUNGE</footer>
+
+  <script>
+  (function(){
+    const c=document.getElementById('fx'),ctx=c.getContext('2d');let w,h,dpr;
+    function resize(){dpr=Math.max(1,Math.min(2,devicePixelRatio||1));w=c.width=Math.floor(innerWidth*dpr);h=c.height=Math.floor(innerHeight*dpr);c.style.width=innerWidth+'px';c.style.height=innerHeight+'px';}
+    addEventListener('resize',resize);resize();
+    const rand=(a,b)=>a+Math.random()*(b-a),stars=Array.from({length:130},()=>({x:rand(0,1),y:rand(0,1),r:rand(.4,1.6),s:rand(.05,.25),a:rand(.15,.9)}));let t=0;
+    function frame(){t+=.008;ctx.clearRect(0,0,w,h);for(let i=0;i<3;i++){const gx=(.2+i*.3)+.06*Math.sin(t+i*1.7),gy=(.25+i*.18)+.05*Math.cos(t+i*1.2),R=(.22+i*.06)*Math.min(w,h),g=ctx.createRadialGradient(gx*w,gy*h,0,gx*w,gy*h,R);g.addColorStop(0,'rgba(255,79,216,.11)');g.addColorStop(1,'rgba(255,79,216,0)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}for(const s of stars){s.y+=s.s*.0025;if(s.y>1.05){s.y=-.05;s.x=rand(0,1);}ctx.globalAlpha=Math.max(.05,s.a*(.35+.65*Math.sin(t*2+s.x*7)));ctx.fillStyle='rgba(255,235,250,1)';ctx.beginPath();ctx.arc(s.x*w,s.y*h,s.r*dpr,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;requestAnimationFrame(frame);}
+    frame();
+  })();
+  </script>
+
+  <script>
+  (function(){
+    var SK='kentas_session_v1',UK='kentas_users_v1',MK='kentas_mods_v1',AVK='kentas_avatars_v1',CK='kentas_communities_v1',CPK='kentas_cposts_v1',GDEV='kez';
+    function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+    function getSess(){try{return JSON.parse(localStorage.getItem(SK)||'null');}catch{return null;}}
+    function loadU(){try{var r=JSON.parse(localStorage.getItem(UK)||'null');return(r&&r.usersByEmail)?r:{usersByEmail:{},emailByUsername:{}};}catch{return{usersByEmail:{},emailByUsername:{}};}}
+    function loadM(){try{return JSON.parse(localStorage.getItem(MK)||'[]');}catch{return[];}}
+    function loadAv(){try{return JSON.parse(localStorage.getItem(AVK)||'{}');}catch{return{};}}
+    function loadComms(){try{return JSON.parse(localStorage.getItem(CK)||'{}');}catch{return{};}}
+    function saveComms(d){localStorage.setItem(CK,JSON.stringify(d));}
+    function loadCPosts(){try{return JSON.parse(localStorage.getItem(CPK)||'[]');}catch{return[];}}
+    function saveCPosts(d){localStorage.setItem(CPK,JSON.stringify(d));}
+    function mkGlobalBadge(n){if(n===GDEV)return '<span class="badge badge-dev">DEV</span>';if(loadM().includes(n))return '<span class="badge badge-mod">MOD</span>';return '';}
+    function formatTime(ts){return new Date(ts).toLocaleString(undefined,{year:'numeric',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit'});}
+    function avHtml(uname,size){
+      var av=loadAv()[uname],sz=size||26;
+      if(av) return '<img class="post-av" src="'+av+'" style="width:'+sz+'px;height:'+sz+'px;" alt=""/>';
+      return '<span class="post-av-init" style="width:'+sz+'px;height:'+sz+'px;font-size:'+(sz*0.38)+'px;">'+esc((uname||'?').slice(0,2).toUpperCase())+'</span>';
+    }
+
+    var sess=getSess(),uname=null;
+    if(sess&&sess.email){var st=loadU(),u=st.usersByEmail[sess.email];uname=u?(u.username||null):null;}
+
+    // Nav avatar
+    (function(){
+      var el=document.getElementById('navAvatar');if(!el)return;
+      var av=uname?loadAv()[uname]:null;
+      if(av){el.innerHTML='<img src="'+av+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:10px;"/>';el.style.cssText='background:none;box-shadow:none;border:2px solid rgba(255,79,216,.5);overflow:hidden;';}
+    })();
+
+    // Menu dropdown
+    var brandBtn=document.getElementById('brandBtn'),drop=document.getElementById('acctDropdown');
+    function buildDrop(){
+      var av=uname?loadAv()[uname]:null;
+      var avH=av?('<img src="'+av+'" style="width:30px;height:30px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid rgba(255,79,216,.45);"/>'):'<span style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,rgba(255,79,216,.85),rgba(255,42,161,.7));display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#1a0714;flex-shrink:0;">'+(uname?esc(uname.slice(0,2).toUpperCase()):'?')+'</span>';
+      if(!uname){drop.innerHTML='<a class="acct-link primary" href="login.html">&#x1F511; Log in</a><a class="acct-link" href="login.html">&#x270F;&#xFE0F; Sign up</a>';return;}
+      drop.innerHTML='<div style="display:flex;align-items:center;gap:10px;padding:8px 10px 12px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:6px;">'+avH+'<div style="font-weight:900;font-size:14px;display:flex;align-items:center;gap:4px;">@'+esc(uname)+mkGlobalBadge(uname)+'</div></div>'+
+        '<a class="acct-link" href="profile.html?u='+encodeURIComponent(uname)+'">&#x1F464; My Profile</a>'+
+        '<a class="acct-link" href="edit-profile.html">&#x2699;&#xFE0F; Edit Profile</a>'+
+        '<a class="acct-link" href="community.html">&#x1F4AC; Community</a>'+
+        '<a class="acct-link" href="communities.html">&#x1F3D8; Communities</a>'+
+        '<div style="height:1px;background:rgba(255,255,255,.1);margin:6px 0;"></div>'+
+        '<button class="acct-link danger" id="dropLogout">&#x1F6AA; Log out</button>';
+      document.getElementById('dropLogout').onclick=function(){localStorage.removeItem(SK);location.href='index.html';};
+    }
+    brandBtn.addEventListener('click',function(e){e.stopPropagation();var o=drop.classList.toggle('open');brandBtn.setAttribute('aria-expanded',o);if(o)buildDrop();});
+    document.addEventListener('click',function(e){if(!drop.contains(e.target)&&e.target!==brandBtn){drop.classList.remove('open');brandBtn.setAttribute('aria-expanded','false');}});
+
+    // Load community
+    var params=new URLSearchParams(location.search);
+    var commId=params.get('id')||'';
+    var main=document.getElementById('mainArea');
+
+    function getComm(){return (loadComms()[commId]||null);}
+    function getCPosts(){return loadCPosts().filter(function(p){return p.communityId===commId;});}
+
+    var comm=getComm();
+    if(!comm){
+      main.innerHTML='<p class="not-found-msg">Community not found. <a href="communities.html" style="color:var(--pink);">Back to Communities</a></p>';
+      return;
+    }
+
+    var isOwner=(uname&&uname===comm.owner);
+    var isMember=(uname&&(comm.members||[]).includes(uname));
+    var isBanned=(uname&&(comm.bannedMembers||[]).includes(uname));
+    var canPost=isMember&&!isBanned;
+
+    function render(){
+      comm=getComm();
+      if(!comm) return;
+      isOwner=(uname&&uname===comm.owner);
+      isMember=(uname&&(comm.members||[]).includes(uname));
+      isBanned=(uname&&(comm.bannedMembers||[]).includes(uname));
+      canPost=isMember&&!isBanned;
+
+      var posts=getCPosts().sort(function(a,b){return (b.pinned?1:0)-(a.pinned?1:0)||b.createdAt-a.createdAt;});
+      var memberCount=(comm.members||[]).length;
+      var memberList=(comm.members||[]).filter(function(m){return m!==comm.owner;});
+
+      var joinBtn='';
+      if(uname){
+        if(isBanned) joinBtn='<span style="color:#ff8080;font-size:13px;font-weight:700;">&#x26D4; Banned</span>';
+        else if(isOwner) joinBtn='<span class="join-btn" style="background:rgba(255,200,50,.2);color:#ffd060;border:1px solid rgba(255,200,50,.4);">&#x1F451; Owner</span>';
+        else if(isMember) joinBtn='<button class="join-btn leave" id="joinToggle">Leave</button>';
+        else joinBtn='<button class="join-btn" id="joinToggle">Join</button>';
+      }
+
+      var bannedBlock=isBanned?'<div class="banned-note">&#x26D4; You have been removed from this community by the owner.</div>':'';
+
+      var postFormHtml='';
+      if(canPost){
+        postFormHtml='<div class="post-form">'+
+          '<h3>&#x1F4DD; Post to '+esc(comm.name)+'</h3>'+
+          '<input id="cpTitle" placeholder="Title" maxlength="100"/>'+
+          '<textarea id="cpText" placeholder="What do you want to share?" rows="3"></textarea>'+
+          '<div id="cpMediaPreview" style="display:none;"></div>'+
+          '<div class="form-row">'+
+            '<button class="post-btn" id="cpSubmit">Post</button>'+
+            '<button class="media-btn" id="cpMediaBtn" title="Add image/video/gif">+</button>'+
+            '<input type="file" id="cpMediaInput" accept="image/*,video/*" style="display:none;"/>'+
+          '</div>'+
+        '</div>';
+      } else if(uname&&!isBanned&&!isMember){
+        postFormHtml='<div style="border:1px dashed rgba(255,255,255,.16);border-radius:16px;padding:16px;margin-bottom:16px;color:var(--muted);font-size:14px;">Join this community to post.</div>';
+      } else if(!uname){
+        postFormHtml='<div style="border:1px dashed rgba(255,255,255,.16);border-radius:16px;padding:16px;margin-bottom:16px;color:var(--muted);font-size:14px;"><a href="login.html" style="color:var(--pink);">Log in</a> to join and post.</div>';
+      }
+
+      var postsHtml=posts.length?posts.map(function(p){
+        var av=loadAv()[p.username];
+        var avEl=av?('<img class="post-av" src="'+av+'" alt=""/>'):('<span class="post-av-init">'+esc((p.username||'?').slice(0,2).toUpperCase())+'</span>');
+        var media='';
+        if(p.media&&p.media.type==='image') media='<div class="media-block"><img src="'+p.media.dataUrl+'" alt=""/></div>';
+        else if(p.media&&p.media.type==='video') media='<div class="media-block"><video controls src="'+p.media.dataUrl+'"></video></div>';
+        var pinLabel=p.pinned?'<div class="pinned-label">&#x1F4CC; Pinned</div>':'';
+        var actions='';
+        if(isOwner){
+          actions+='<button class="action-btn'+(p.pinned?' pin-active':'')+'" data-pin="'+esc(p.id)+'">'+( p.pinned?'&#x1F4CC; Unpin':'&#x1F4CC; Pin')+'</button>';
+          actions+='<button class="action-btn danger" data-del="'+esc(p.id)+'">&#x1F5D1; Delete</button>';
+        } else if(p.username===uname){
+          actions+='<button class="action-btn danger" data-del="'+esc(p.id)+'">&#x1F5D1; Delete</button>';
+        }
+        return '<div class="post-card'+(p.pinned?' pinned':'')+'">'+pinLabel+
+          '<div class="post-header">'+avEl+'<a class="post-user" href="profile.html?u='+encodeURIComponent(p.username)+'">@'+esc(p.username)+'</a>'+mkGlobalBadge(p.username)+(p.username===comm.owner?'<span class="badge badge-owner">OWNER</span>':'')+
+          '<span class="post-time">'+formatTime(p.createdAt)+'</span></div>'+
+          '<h3 class="post-title-cp">'+esc(p.title||'')+'</h3>'+
+          (p.text?'<div class="post-body-cp">'+esc(p.text)+'</div>':'')+media+
+          (actions?'<div class="post-actions">'+actions+'</div>':'')+
+        '</div>';
+      }).join(''):'<div class="empty-feed">No posts yet. Be the first to post!</div>';
+
+      var membersHtml='<div class="side-card"><h3>&#x1F465; Members ('+memberCount+')</h3>'+
+        '<div class="member-item">'+avHtml(comm.owner,22)+'<a class="member-link" href="profile.html?u='+encodeURIComponent(comm.owner)+'">@'+esc(comm.owner)+'</a><span class="badge badge-owner" style="font-size:9px;">OWNER</span></div>'+
+        memberList.slice(0,20).map(function(m){
+          return '<div class="member-item">'+avHtml(m,22)+'<a class="member-link" href="profile.html?u='+encodeURIComponent(m)+'">@'+esc(m)+'</a>'+
+            (isOwner?'<button class="remove-member-btn" data-remove="'+esc(m)+'">Remove</button>':'')+
+          '</div>';
+        }).join('')+
+        (memberList.length>20?'<div style="font-size:12px;color:var(--muted);margin-top:8px;">and '+(memberList.length-20)+' more...</div>':'')+
+      '</div>';
+
+      var aboutHtml='<div class="side-card"><h3>&#x2139;&#xFE0F; About</h3>'+
+        '<p style="font-size:13px;color:var(--muted);margin:0 0 10px;">'+esc(comm.description||'No description.')+'</p>'+
+        '<div style="font-size:12px;color:rgba(255,241,251,.4);">Created '+new Date(comm.createdAt).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'})+'</div>'+
+        '<div style="margin-top:12px;"><a href="communities.html" style="font-size:13px;color:var(--pink);font-weight:700;text-decoration:none;">&#x2190; All Communities</a></div>'+
+      '</div>';
+
+      main.innerHTML=
+        '<div class="comm-banner">'+
+          '<div class="comm-banner-left">'+
+            '<div class="comm-big-icon">'+comm.icon+'</div>'+
+            '<div>'+
+              '<h1 class="comm-title">'+esc(comm.name)+'</h1>'+
+              '<div class="comm-owner-line">Owned by <a href="profile.html?u='+encodeURIComponent(comm.owner)+'" style="color:rgba(255,79,216,.9);text-decoration:none;font-weight:900;">@'+esc(comm.owner)+'</a></div>'+
+              '<div class="comm-stats-banner"><span>&#x1F465; '+memberCount+' member'+(memberCount===1?'':'s')+'</span></div>'+
+            '</div>'+
+          '</div>'+
+          joinBtn+
+        '</div>'+
+        bannedBlock+
+        '<div class="layout">'+
+          '<div class="feed-col">'+postFormHtml+postsHtml+'</div>'+
+          '<div class="side-col">'+aboutHtml+membersHtml+'</div>'+
+        '</div>';
+
+      // Join/Leave
+      var jt=document.getElementById('joinToggle');
+      if(jt){
+        jt.onclick=function(){
+          var co=loadComms(); var cm=co[commId]; if(!cm) return;
+          if(isMember){ cm.members=(cm.members||[]).filter(function(m){return m!==uname;}); }
+          else { if(!(cm.members||[]).includes(uname)) cm.members=(cm.members||[]).concat([uname]); }
+          saveComms(co); render();
+        };
+      }
+
+      // Pin/Delete posts
+      main.querySelectorAll('[data-pin]').forEach(function(btn){
+        btn.onclick=function(){
+          var id=btn.getAttribute('data-pin');
+          var all=loadCPosts();
+          all=all.map(function(p){ if(p.id===id&&p.communityId===commId){p.pinned=!p.pinned;} return p; });
+          saveCPosts(all); render();
+        };
+      });
+      main.querySelectorAll('[data-del]').forEach(function(btn){
+        btn.onclick=function(){
+          if(!confirm('Delete this post?')) return;
+          var id=btn.getAttribute('data-del');
+          saveCPosts(loadCPosts().filter(function(p){return p.id!==id;})); render();
+        };
+      });
+
+      // Remove member
+      main.querySelectorAll('[data-remove]').forEach(function(btn){
+        btn.onclick=function(){
+          var m=btn.getAttribute('data-remove');
+          if(!confirm('Remove @'+m+' from this community?')) return;
+          var co=loadComms(); var cm=co[commId]; if(!cm) return;
+          cm.members=(cm.members||[]).filter(function(x){return x!==m;});
+          if(!(cm.bannedMembers||[]).includes(m)) cm.bannedMembers=(cm.bannedMembers||[]).concat([m]);
+          saveComms(co); render();
+        };
+      });
+
+      // Post form
+      var cpMedia=null;
+      var mediaBtn=document.getElementById('cpMediaBtn');
+      var mediaInput=document.getElementById('cpMediaInput');
+      if(mediaBtn&&mediaInput){
+        mediaBtn.onclick=function(){mediaInput.click();};
+        mediaInput.onchange=function(){
+          var file=mediaInput.files&&mediaInput.files[0]; if(!file) return;
+          if(file.size>6*1024*1024){alert('File too large (max 6MB)');return;}
+          var reader=new FileReader();
+          reader.onload=function(){
+            cpMedia={type:file.type.startsWith('video')?'video':'image',dataUrl:reader.result};
+            var prev=document.getElementById('cpMediaPreview');
+            if(prev){
+              prev.style.display='block';
+              prev.innerHTML=(cpMedia.type==='video'?'<video controls style="max-height:160px;width:100%;">':'<img style="max-height:160px;width:100%;object-fit:cover;">').replace('>','src="'+cpMedia.dataUrl+'">'
+              )+'<button class="media-remove" id="cpRemMedia">&times;</button>';
+              document.getElementById('cpRemMedia').onclick=function(){cpMedia=null;prev.style.display='none';prev.innerHTML='';mediaInput.value='';};
+            }
+          };
+          reader.readAsDataURL(file);
+        };
+      }
+      var cpSubmit=document.getElementById('cpSubmit');
+      if(cpSubmit){
+        cpSubmit.onclick=function(){
+          var title=(document.getElementById('cpTitle')||{}).value.trim();
+          var text=(document.getElementById('cpText')||{}).value.trim();
+          if(!title){alert('Please add a title.');return;}
+          var all=loadCPosts();
+          all.unshift({id:Date.now()+'_'+Math.random().toString(36).slice(2),communityId:commId,username:uname,title:title,text:text,media:cpMedia||null,createdAt:Date.now(),pinned:false});
+          saveCPosts(all); cpMedia=null; render();
+        };
+      }
+    }
+
+    render();
+  })();
+  </script>
+
+<script id="globalSiteTools">
+(function(){
+  var SK='kentas_session_v1',UK='kentas_users_v1',CFG='kentas_site_config_v1';
+  function j(k,d){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d));}catch(e){return d;}}
+  function shade(hex,p){hex=String(hex||'#ff4fd8').replace('#',''); if(hex.length===3) hex=hex.split('').map(x=>x+x).join(''); var n=parseInt(hex,16),r=(n>>16)&255,g=(n>>8)&255,b=n&255; r=Math.max(0,Math.min(255,Math.round(r+(p<0?r:255-r)*p))); g=Math.max(0,Math.min(255,Math.round(g+(p<0?g:255-g)*p))); b=Math.max(0,Math.min(255,Math.round(b+(p<0?b:255-b)*p))); return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);}
+  function rgba(hex,a){hex=String(hex||'#ff4fd8').replace('#',''); if(hex.length===3) hex=hex.split('').map(x=>x+x).join(''); var n=parseInt(hex,16); return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';}
+  function sessUser(){var s=j(SK,null), u=j(UK,{usersByEmail:{}}); return s&&s.email&&u.usersByEmail[s.email]?u.usersByEmail[s.email].username:null;}
+  var c=j(CFG,{title:'KENTAS LOUNGE',subtitle:'Pink neon landing page. Edit the button links below to your own.',note:'Tip: Put all HTML files in the same folder when you upload.',primary:'#ff4fd8',accent:'#ff2aa1'});
+  var primary=c.primary||c.accent||'#ff4fd8', accent=c.accent||shade(primary,-.18);
+  document.documentElement.style.setProperty('--pink',primary); document.documentElement.style.setProperty('--pink2',accent);
+  document.documentElement.style.setProperty('--site-primary',primary); document.documentElement.style.setProperty('--site-accent',accent);
+  var css='body{background:radial-gradient(1100px 650px at 50% 35%,'+rgba(primary,.18)+',transparent 55%),radial-gradient(900px 600px at 70% 20%,'+rgba(accent,.12)+',transparent 60%),linear-gradient(180deg,var(--bg0),var(--bg1))!important}.title{color:'+shade(primary,.18)+'!important;text-shadow:0 2px 0 rgba(0,0,0,.35),0 0 60px '+rgba(primary,.6)+',0 22px 70px '+rgba(primary,.35)+'!important;border-color:'+rgba(primary,.3)+'!important;background:radial-gradient(circle at 30% 20%,'+rgba(primary,.18)+',transparent 40%),linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02))!important}.btn.primary,.save-socials-btn{background:linear-gradient(135deg,'+rgba(primary,.95)+','+rgba(accent,.80)+')!important}.logoMark{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),transparent 45%),linear-gradient(135deg,'+rgba(primary,.95)+','+rgba(accent,.75)+')!important;box-shadow:0 10px 30px '+rgba(primary,.18)+'!important}.badge-dev,.mod-tag{background:linear-gradient(135deg,'+rgba(primary,.95)+','+rgba(accent,.80)+')!important}.acct-link.primary{color:'+primary+'!important}input:focus,textarea:focus{border-color:'+rgba(primary,.55)+'!important}';
+  var st=document.createElement('style'); st.id='dynamicSiteColors'; st.textContent=css; document.head.appendChild(st);
+  var homeTitle=document.querySelector('h1.title'); if(homeTitle && /KENTAS LOUNGE/i.test(homeTitle.textContent||'') && c.title) homeTitle.textContent=c.title;
+  var sub=document.querySelector('.hero .subtitle, main .subtitle'); if(sub && /Pink neon landing page|Edit the button links/i.test(sub.textContent||'') && c.subtitle) sub.textContent=c.subtitle;
+  var note=document.querySelector('.hero .glassNote, main .glassNote'); if(note && /Put all HTML files|Tip:/i.test(note.textContent||'') && c.note) note.textContent=c.note;
+  if(sessUser()){var old=document.getElementById('globalLogoutBtn'); if(old) old.remove(); var b=document.createElement('button'); b.id='globalLogoutBtn'; b.type='button'; b.textContent='Log out'; b.style.cssText='position:fixed;top:18px;right:22px;z-index:9999;border:1px solid rgba(255,255,255,.18);background:rgba(14,6,22,.88);color:#fff1fb;border-radius:12px;padding:10px 14px;font-weight:900;cursor:pointer;backdrop-filter:blur(12px);box-shadow:0 12px 36px rgba(0,0,0,.35)'; b.onclick=function(){localStorage.removeItem(SK);location.href="index.html";}; document.body.appendChild(b);}
+})();
+</script>
+
+</body>
+</html>

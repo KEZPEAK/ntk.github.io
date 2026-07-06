@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Profile &bull; KENTAS LOUNGE</title>
+  <style>
+    :root{ --bg0:#0b0610; --bg1:#12061a; --pink:#ff4fd8; --pink2:#ff2aa1; --text:#fff1fb; --muted:rgba(255,241,251,.78); --stroke:rgba(255,255,255,.14); --panel:rgba(18,8,24,.58); --panel2:rgba(255,255,255,.05); }
+    *{box-sizing:border-box} html,body{min-height:100%;margin:0;}
+    body{ font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial; color:var(--text);
+      background:radial-gradient(1100px 650px at 50% 35%,rgba(255,79,216,.18),transparent 55%),radial-gradient(900px 600px at 70% 20%,rgba(255,42,161,.12),transparent 60%),linear-gradient(180deg,var(--bg0),var(--bg1)); overflow-x:hidden; }
+    canvas{ position:fixed; inset:0; width:100%; height:100%; z-index:0; opacity:.9; pointer-events:none; }
+    header{ position:fixed; top:0; left:0; right:0; display:flex; align-items:center; justify-content:space-between; padding:18px 22px; z-index:20; }
+    .logoMark{ width:34px; height:34px; border-radius:10px; background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),transparent 45%),linear-gradient(135deg,rgba(255,79,216,.95),rgba(255,42,161,.75)); border:1px solid rgba(255,255,255,.18); box-shadow:0 10px 30px rgba(255,79,216,.18); overflow:hidden; flex-shrink:0; }
+    nav{ display:flex; gap:18px; align-items:center; font-size:13px; text-transform:uppercase; letter-spacing:.12em; }
+    nav a{ color:rgba(255,241,251,.86); text-decoration:none; padding:8px 10px; border-radius:999px; transition:.2s ease; }
+    nav a:hover{ background:rgba(255,255,255,.06); color:var(--text); }
+    .brand-wrap{ position:relative; }
+    .brand-btn{ display:flex; align-items:center; gap:10px; font-weight:900; letter-spacing:.6px; background:none; border:none; color:var(--text); cursor:pointer; padding:4px 8px 4px 0; border-radius:10px; transition:.2s ease; }
+    .brand-btn:hover{ background:rgba(255,255,255,.06); }
+    .acct-dropdown{ position:absolute; top:calc(100% + 10px); left:0; min-width:210px; background:rgba(14,6,22,.97); border:1px solid rgba(255,255,255,.18); border-radius:18px; padding:10px; z-index:100; display:none; backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); box-shadow:0 24px 60px rgba(0,0,0,.6); }
+    .acct-dropdown.open{ display:block; }
+    .acct-link{ display:flex; align-items:center; gap:8px; padding:9px 10px; border-radius:12px; color:var(--text); text-decoration:none; font-size:13px; font-weight:700; transition:.15s ease; cursor:pointer; border:none; background:none; width:100%; text-align:left; }
+    .acct-link:hover{ background:rgba(255,255,255,.07); }
+    .acct-link.danger{ color:#ff9090; }
+    .acct-link.primary{ color:var(--pink); }
+    .badge{ display:inline-block; font-size:10px; padding:2px 7px; border-radius:999px; font-weight:900; letter-spacing:.04em; vertical-align:middle; margin-left:4px; }
+    .badge-dev{ background:linear-gradient(135deg,rgba(255,79,216,.95),rgba(255,42,161,.80)); color:#1a0714; }
+    .badge-mod{ background:linear-gradient(135deg,rgba(80,180,255,.9),rgba(40,120,255,.8)); color:#fff; }
+    footer{ text-align:center; padding:24px 22px; color:rgba(255,241,251,.4); font-size:12px; letter-spacing:.06em; text-transform:uppercase; position:relative; z-index:1; }
+    @media(max-width:520px){ nav{display:none;} }
+
+    main{ min-height:100vh; padding:110px 22px 80px; position:relative; z-index:1; width:min(820px,100%); margin:0 auto; }
+
+    /* Profile card */
+    .profile-card{ border:1px solid rgba(255,255,255,.16); background:var(--panel); border-radius:22px; padding:28px; backdrop-filter:blur(10px); box-shadow:0 26px 76px rgba(0,0,0,.42); margin-bottom:18px; }
+    .profile-top{ display:flex; align-items:center; gap:22px; }
+    .profile-avatar{ width:90px; height:90px; border-radius:50%; border:3px solid rgba(255,79,216,.5); flex-shrink:0; overflow:hidden; background:linear-gradient(135deg,rgba(255,79,216,.9),rgba(255,42,161,.7)); display:flex; align-items:center; justify-content:center; font-size:34px; font-weight:900; color:#1a0714; }
+    .profile-avatar img{ width:100%; height:100%; object-fit:cover; display:block; }
+    .profile-info{ flex:1; min-width:0; }
+    .profile-username{ font-size:28px; font-weight:1000; letter-spacing:.04em; text-transform:uppercase; display:flex; align-items:center; gap:8px; flex-wrap:wrap; line-height:1.1; }
+    .profile-sub{ color:var(--muted); font-size:13px; margin-top:6px; }
+    .profile-joined{ color:rgba(255,79,216,.7); font-size:12px; margin-top:5px; font-weight:700; letter-spacing:.02em; }
+    .profile-bio{ color:var(--muted); font-size:14px; margin-top:8px; line-height:1.55; max-width:500px; white-space:pre-wrap; }
+    .soc-links{ display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+    .soc-tag{ padding:7px 14px; border-radius:999px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06); color:var(--text); font-size:12px; font-weight:700; text-decoration:none; transition:.15s; }
+    .soc-tag:hover{ background:rgba(255,255,255,.12); }
+    .no-soc{ color:rgba(255,241,251,.4); font-size:13px; margin-top:12px; }
+
+    /* Posts */
+    .posts-card{ border:1px solid rgba(255,255,255,.16); background:var(--panel); border-radius:22px; padding:24px; backdrop-filter:blur(10px); }
+    .posts-title{ font-size:18px; font-weight:1000; margin:0 0 16px; }
+    .post{ border:1px solid rgba(255,255,255,.13); background:rgba(255,255,255,.04); border-radius:18px; padding:16px; margin-bottom:12px; }
+    .post.pinned-post{ border-color:rgba(255,130,220,.4); background:rgba(255,100,200,.05); }
+    .pin-label{ font-size:11px; font-weight:900; color:#ffb3f0; letter-spacing:.06em; text-transform:uppercase; margin-bottom:8px; }
+    .post-title{ margin:0; font-size:16px; font-weight:1000; }
+    .post-meta{ margin-top:5px; font-size:12px; color:rgba(255,241,251,.55); }
+    .post-body{ margin-top:8px; font-size:13px; line-height:1.6; color:rgba(255,241,251,.85); white-space:pre-wrap; }
+    .media{ margin-top:12px; border-radius:14px; overflow:hidden; border:1px solid rgba(255,255,255,.12); }
+    .media img,.media video{ display:block; width:100%; height:auto; }
+    .empty{ color:var(--muted); font-size:14px; padding:10px 0; }
+    .not-found{ color:#ff9090; font-size:16px; }
+  
+    .profile-comms{ margin-top:16px; }
+    .profile-comms h3{ font-size:14px; font-weight:900; margin:0 0 10px; color:rgba(255,241,251,.6); text-transform:uppercase; letter-spacing:.08em; }
+    .comm-pill{ display:inline-flex; align-items:center; gap:7px; padding:7px 13px; border-radius:999px; border:1px solid var(--stroke); background:rgba(255,255,255,.05); text-decoration:none; color:var(--text); font-size:13px; font-weight:700; margin:4px 4px 4px 0; transition:.15s; }
+    .comm-pill:hover{ border-color:rgba(255,79,216,.4); background:rgba(255,79,216,.08); }
+    .comm-pill-icon{ font-size:16px; }
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+  <header>
+    <div class="brand-wrap">
+      <button class="brand-btn" id="brandBtn" aria-haspopup="true" aria-expanded="false">
+        <div class="logoMark" id="navAvatar"></div>
+        <div>Menu</div>
+      </button>
+      <div class="acct-dropdown" id="acctDropdown"></div>
+    </div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="socials.html">Socials</a>
+      <a href="community.html">Community</a>
+      <a href="communities.html">Communities</a>
+      <a href="developer-panel.html">Developer Panel</a>
+    </nav>
+    <div></div>
+  </header>
+
+  <main id="mainContent">
+    <div class="profile-card" id="profileCard"><p style="color:var(--muted)">Loading...</p></div>
+    <div class="posts-card">
+      <h2 class="posts-title">Posts</h2>
+      <div id="profileFeed"><p class="empty">Loading...</p></div>
+    </div>
+  </main>
+
+  <footer>&copy; 2026 KENTAS LOUNGE</footer>
+
+  <script>
+  // Stars
+  (function(){
+    const c=document.getElementById('fx'),ctx=c.getContext('2d');let w,h,dpr;
+    function resize(){dpr=Math.max(1,Math.min(2,window.devicePixelRatio||1));w=c.width=Math.floor(innerWidth*dpr);h=c.height=Math.floor(innerHeight*dpr);c.style.width=innerWidth+'px';c.style.height=innerHeight+'px';}
+    window.addEventListener('resize',resize);resize();
+    const rand=(a,b)=>a+Math.random()*(b-a);
+    const stars=Array.from({length:140},()=>({x:rand(0,1),y:rand(0,1),r:rand(0.4,1.6),s:rand(0.05,0.25),a:rand(0.15,0.9)}));
+    let t=0;
+    function frame(){t+=0.008;ctx.clearRect(0,0,w,h);for(let i=0;i<3;i++){const gx=(0.2+i*0.3)+0.06*Math.sin(t+i*1.7),gy=(0.25+i*0.18)+0.05*Math.cos(t+i*1.2);const R=(0.22+i*0.06)*Math.min(w,h),g=ctx.createRadialGradient(gx*w,gy*h,0,gx*w,gy*h,R);g.addColorStop(0,'rgba(255,79,216,0.11)');g.addColorStop(1,'rgba(255,79,216,0)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}for(const s of stars){s.y+=s.s*0.0025;if(s.y>1.05){s.y=-0.05;s.x=rand(0,1);}const x=s.x*w,y=s.y*h,tw=0.35+0.65*Math.sin(t*2+s.x*7);ctx.globalAlpha=Math.max(0.05,s.a*tw);ctx.fillStyle='rgba(255,235,250,1)';ctx.beginPath();ctx.arc(x,y,s.r*dpr,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;requestAnimationFrame(frame);}
+    frame();
+  })();
+  </script>
+
+  <script>
+  // Profile page logic
+  (function(){
+    var UK='kentas_users_v1',MK='kentas_mods_v1',PK='kentas_posts_v1',SK='kentas_socials_v1',AVK='kentas_avatars_v1',DEV='kez';
+    function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+    function loadU(){try{var r=JSON.parse(localStorage.getItem(UK)||'null');return(r&&r.usersByEmail)?r:{usersByEmail:{},emailByUsername:{}};}catch{return{usersByEmail:{},emailByUsername:{}};}}
+    function loadM(){try{return JSON.parse(localStorage.getItem(MK)||'[]');}catch{return[];}}
+    function loadP(){try{return JSON.parse(localStorage.getItem(PK)||'[]');}catch{return[];}}
+    function loadS(){try{return JSON.parse(localStorage.getItem(SK)||'{}');}catch{return{};}}
+    function loadAv(){try{return JSON.parse(localStorage.getItem(AVK)||'{}');}catch{return{};}}
+    function loadBios(){try{return JSON.parse(localStorage.getItem('kentas_bios_v1')||'{}');}catch{return{};}}
+    function loadComms(){try{return JSON.parse(localStorage.getItem('kentas_communities_v1')||'{}');}catch{return{};}}
+    function formatTime(ts){return new Date(ts).toLocaleString(undefined,{year:'numeric',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit'});}
+
+    var params=new URLSearchParams(window.location.search);
+    var targetUser=(params.get('u')||'').toLowerCase();
+    var store=loadU(), mods=loadM();
+    var email=store.emailByUsername[targetUser];
+    var userObj=email?store.usersByEmail[email]:null;
+    var profileCard=document.getElementById('profileCard');
+    var feedEl=document.getElementById('profileFeed');
+
+    if(!targetUser||!userObj){
+      profileCard.innerHTML='<p class="not-found">User not found.</p>';
+      feedEl.innerHTML='';
+      return;
+    }
+
+    var isDev=targetUser===DEV;
+    var isMod=mods.includes(targetUser);
+    var badgeHtml=isDev?'<span class="badge badge-dev">DEV</span>':isMod?'<span class="badge badge-mod">MOD</span>':'';
+    var av=loadAv()[targetUser]||null;
+    var soc=loadS()[targetUser]||{};
+
+    // Avatar
+    var avHtml;
+    if(av){
+      avHtml='<div class="profile-avatar"><img src="'+av+'" alt="avatar"/></div>';
+    } else {
+      avHtml='<div class="profile-avatar">'+esc(targetUser.slice(0,2).toUpperCase())+'</div>';
+    }
+
+    // Socials
+    var socHtml='';
+    if(soc.twitter)  socHtml+='<a class="soc-tag" href="https://twitter.com/'+esc(soc.twitter.replace(/^@/,''))+'" target="_blank">&#x1D54F; '+esc(soc.twitter)+'</a>';
+    if(soc.discord)  socHtml+='<span class="soc-tag">&#x1F4AC; '+esc(soc.discord)+'</span>';
+    if(soc.youtube)  socHtml+='<a class="soc-tag" href="https://youtube.com/'+esc(soc.youtube)+'" target="_blank">&#x25B6;&#xFE0F; '+esc(soc.youtube)+'</a>';
+    if(soc.twitch)   socHtml+='<a class="soc-tag" href="https://twitch.tv/'+esc(soc.twitch)+'" target="_blank">&#x1F7E3; '+esc(soc.twitch)+'</a>';
+    if(soc.instagram)socHtml+='<a class="soc-tag" href="https://instagram.com/'+esc(soc.instagram.replace(/^@/,''))+'" target="_blank">&#x1F4F7; '+esc(soc.instagram)+'</a>';
+
+    profileCard.innerHTML=
+      '<div class="profile-top">'+
+        avHtml+
+        '<div class="profile-info">'+
+          '<div class="profile-username">'+esc(targetUser.toUpperCase())+badgeHtml+'</div>'+
+          '<div class="profile-joined">Joined: '+(userObj.joinedAt?new Date(userObj.joinedAt).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):'—')+'</div>'+
+          '<div class="profile-bio">'+esc(loadBios()[targetUser]||'No bio yet.')+'</div>'+
+        '</div>'+
+      '</div>'+
+      (socHtml?'<div class="soc-links">'+socHtml+'</div>':'<p class="no-soc">No socials added yet.</p>');
+
+    // Communities owned/joined by this user
+    var allComms=Object.values(loadComms());
+    var ownedComms=allComms.filter(function(cm){return cm.owner===targetUser;});
+    var joinedComms=allComms.filter(function(cm){return cm.owner!==targetUser&&(cm.members||[]).includes(targetUser);});
+    var commHtml='';
+    if(ownedComms.length||joinedComms.length){
+      commHtml='<div class="profile-comms">'+
+        (ownedComms.length?'<h3>Owns</h3>'+ownedComms.map(function(cm){return '<a class="comm-pill" href="community-page.html?id='+encodeURIComponent(cm.id)+'"><span class="comm-pill-icon">'+cm.icon+'</span>'+esc(cm.name)+'</a>';}).join(''):'')+ 
+        (joinedComms.length?'<h3 style="margin-top:'+(ownedComms.length?'12px':'0')+'">Member of</h3>'+joinedComms.map(function(cm){return '<a class="comm-pill" href="community-page.html?id='+encodeURIComponent(cm.id)+'"><span class="comm-pill-icon">'+cm.icon+'</span>'+esc(cm.name)+'</a>';}).join(''):'')+ 
+      '</div>';
+    }
+    if(commHtml) profileCard.innerHTML+=commHtml;
+
+    // Posts - pinned first, then newest
+    var posts=loadP().filter(function(p){return(p.username||'').toLowerCase()===targetUser;}).sort(function(a,b){return (b.pinned?1:0)-(a.pinned?1:0)||b.createdAt-a.createdAt;});
+    if(!posts.length){
+      feedEl.innerHTML='<p class="empty">No posts yet.</p>';
+    } else {
+      feedEl.innerHTML=posts.map(function(p){
+        var media='';
+        if(p.media&&p.media.type==='image') media='<div class="media"><img src="'+p.media.dataUrl+'" alt=""/></div>';
+        else if(p.media&&p.media.type==='video') media='<div class="media"><video controls src="'+p.media.dataUrl+'"></video></div>';
+        var pinLabel=p.pinned?'<div class="pin-label">&#x1F4CC; Pinned</div>':'';
+        return '<div class="post'+(p.pinned?' pinned-post':'')+'">'+pinLabel+'<h3 class="post-title">'+esc(p.title||'')+'</h3>'+'<div class="post-meta">'+formatTime(p.createdAt)+'</div>'+(p.text?'<div class="post-body">'+esc(p.text)+'</div>':'')+media+'</div>';
+      }).join('');
+    }
+  })();
+  </script>
+
+  <script id="menuDropScript">
+  (function(){
+    var SK='kentas_session_v1',UK='kentas_users_v1',MK='kentas_mods_v1',AVK='kentas_avatars_v1',DEV='kez';
+    function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+    function getSess(){try{return JSON.parse(localStorage.getItem(SK)||'null');}catch{return null;}}
+    function loadU(){try{var r=JSON.parse(localStorage.getItem(UK)||'null');return(r&&r.usersByEmail)?r:{usersByEmail:{},emailByUsername:{}};}catch{return{usersByEmail:{},emailByUsername:{}};}}
+    function loadM(){try{return JSON.parse(localStorage.getItem(MK)||'[]');}catch{return[];}}
+    function loadAv(){try{return JSON.parse(localStorage.getItem(AVK)||'{}');}catch{return{};}}
+    function loadBios(){try{return JSON.parse(localStorage.getItem('kentas_bios_v1')||'{}');}catch{return{};}}
+    function loadComms(){try{return JSON.parse(localStorage.getItem('kentas_communities_v1')||'{}');}catch{return{};}}
+    function mkBadge(n){if(n===DEV)return '<span class="badge badge-dev">DEV</span>';if(loadM().includes(n))return '<span class="badge badge-mod">MOD</span>';return '';}
+    function setNavAv(uname){
+      var el=document.getElementById('navAvatar');if(!el)return;
+      var av=uname?loadAv()[uname]:null;
+      if(av){el.innerHTML='<img src="'+av+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:10px;"/>';el.style.cssText='background:none;box-shadow:none;border:2px solid rgba(255,79,216,.5);overflow:hidden;';}
+      else{el.innerHTML='';el.style.cssText='';}
+    }
+    var sess=getSess(),uname=null;
+    if(sess&&sess.email){var st=loadU(),u=st.usersByEmail[sess.email];uname=u?(u.username||null):null;}
+    setNavAv(uname);
+    var brandBtn=document.getElementById('brandBtn'),drop=document.getElementById('acctDropdown');
+    if(!brandBtn||!drop)return;
+    function buildDrop(){
+      var av=uname?loadAv()[uname]:null;
+      var avHtml=av?('<img src="'+av+'" style="width:30px;height:30px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid rgba(255,79,216,.45);"/>'):'<span style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,rgba(255,79,216,.85),rgba(255,42,161,.7));display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#1a0714;flex-shrink:0;">'+( uname?esc(uname.slice(0,2).toUpperCase()):'?')+'</span>';
+      if(!uname){
+        drop.innerHTML='<a class="acct-link primary" href="login.html">&#x1F511; Log in</a><a class="acct-link" href="login.html">&#x270F;&#xFE0F; Sign up</a>';
+        return;
+      }
+      drop.innerHTML=
+        '<div style="display:flex;align-items:center;gap:10px;padding:8px 10px 12px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:6px;">'+avHtml+'<div style="font-weight:900;font-size:14px;display:flex;align-items:center;gap:4px;">@'+esc(uname)+mkBadge(uname)+'</div></div>'+
+        '<a class="acct-link" href="profile.html?u='+encodeURIComponent(uname)+'">&#x1F464; My Profile</a>'+
+        '<a class="acct-link" href="edit-profile.html">&#x2699;&#xFE0F; Edit Profile</a>'+
+        '<a class="acct-link" href="community.html">&#x1F4AC; Community</a>'+
+        '<div style="height:1px;background:rgba(255,255,255,.1);margin:6px 0;"></div>'+
+        '<button class="acct-link danger" id="dropLogout">&#x1F6AA; Log out</button>';
+      document.getElementById('dropLogout').onclick=function(){localStorage.removeItem(SK);window.location.href='index.html';};
+    }
+    brandBtn.addEventListener('click',function(e){e.stopPropagation();var o=drop.classList.toggle('open');brandBtn.setAttribute('aria-expanded',o);if(o)buildDrop();});
+    document.addEventListener('click',function(e){if(!drop.contains(e.target)&&e.target!==brandBtn){drop.classList.remove('open');brandBtn.setAttribute('aria-expanded','false');}});
+  })();
+  </script>
+
+<script id="globalSiteTools">
+(function(){
+  var SK='kentas_session_v1',UK='kentas_users_v1',CFG='kentas_site_config_v1';
+  function j(k,d){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d));}catch(e){return d;}}
+  function shade(hex,p){hex=String(hex||'#ff4fd8').replace('#',''); if(hex.length===3) hex=hex.split('').map(x=>x+x).join(''); var n=parseInt(hex,16),r=(n>>16)&255,g=(n>>8)&255,b=n&255; r=Math.max(0,Math.min(255,Math.round(r+(p<0?r:255-r)*p))); g=Math.max(0,Math.min(255,Math.round(g+(p<0?g:255-g)*p))); b=Math.max(0,Math.min(255,Math.round(b+(p<0?b:255-b)*p))); return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);}
+  function rgba(hex,a){hex=String(hex||'#ff4fd8').replace('#',''); if(hex.length===3) hex=hex.split('').map(x=>x+x).join(''); var n=parseInt(hex,16); return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';}
+  function sessUser(){var s=j(SK,null), u=j(UK,{usersByEmail:{}}); return s&&s.email&&u.usersByEmail[s.email]?u.usersByEmail[s.email].username:null;}
+  var c=j(CFG,{title:'KENTAS LOUNGE',subtitle:'Pink neon landing page. Edit the button links below to your own.',note:'Tip: Put all HTML files in the same folder when you upload.',primary:'#ff4fd8',accent:'#ff2aa1'});
+  var primary=c.primary||c.accent||'#ff4fd8', accent=c.accent||shade(primary,-.18);
+  document.documentElement.style.setProperty('--pink',primary); document.documentElement.style.setProperty('--pink2',accent);
+  document.documentElement.style.setProperty('--site-primary',primary); document.documentElement.style.setProperty('--site-accent',accent);
+  var css='body{background:radial-gradient(1100px 650px at 50% 35%,'+rgba(primary,.18)+',transparent 55%),radial-gradient(900px 600px at 70% 20%,'+rgba(accent,.12)+',transparent 60%),linear-gradient(180deg,var(--bg0),var(--bg1))!important}.title{color:'+shade(primary,.18)+'!important;text-shadow:0 2px 0 rgba(0,0,0,.35),0 0 60px '+rgba(primary,.6)+',0 22px 70px '+rgba(primary,.35)+'!important;border-color:'+rgba(primary,.3)+'!important;background:radial-gradient(circle at 30% 20%,'+rgba(primary,.18)+',transparent 40%),linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02))!important}.btn.primary,.save-socials-btn{background:linear-gradient(135deg,'+rgba(primary,.95)+','+rgba(accent,.80)+')!important}.logoMark{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),transparent 45%),linear-gradient(135deg,'+rgba(primary,.95)+','+rgba(accent,.75)+')!important;box-shadow:0 10px 30px '+rgba(primary,.18)+'!important}.badge-dev,.mod-tag{background:linear-gradient(135deg,'+rgba(primary,.95)+','+rgba(accent,.80)+')!important}.acct-link.primary{color:'+primary+'!important}input:focus,textarea:focus{border-color:'+rgba(primary,.55)+'!important}';
+  var st=document.createElement('style'); st.id='dynamicSiteColors'; st.textContent=css; document.head.appendChild(st);
+  var homeTitle=document.querySelector('h1.title'); if(homeTitle && /KENTAS LOUNGE/i.test(homeTitle.textContent||'') && c.title) homeTitle.textContent=c.title;
+  var sub=document.querySelector('.hero .subtitle, main .subtitle'); if(sub && /Pink neon landing page|Edit the button links/i.test(sub.textContent||'') && c.subtitle) sub.textContent=c.subtitle;
+  var note=document.querySelector('.hero .glassNote, main .glassNote'); if(note && /Put all HTML files|Tip:/i.test(note.textContent||'') && c.note) note.textContent=c.note;
+  if(sessUser()){var old=document.getElementById('globalLogoutBtn'); if(old) old.remove(); var b=document.createElement('button'); b.id='globalLogoutBtn'; b.type='button'; b.textContent='Log out'; b.style.cssText='position:fixed;top:18px;right:22px;z-index:9999;border:1px solid rgba(255,255,255,.18);background:rgba(14,6,22,.88);color:#fff1fb;border-radius:12px;padding:10px 14px;font-weight:900;cursor:pointer;backdrop-filter:blur(12px);box-shadow:0 12px 36px rgba(0,0,0,.35)'; b.onclick=function(){localStorage.removeItem(SK);location.href="index.html";}; document.body.appendChild(b);}
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>KENTAS LOUNGE</title>
+  <style>
+
+    :root{ --bg0:#0b0610; --bg1:#12061a; --pink:#ff4fd8; --pink2:#ff2aa1; --text:#fff1fb; --muted:rgba(255,241,251,.78); --stroke:rgba(255,255,255,.14); --panel:rgba(18,8,24,.58); --panel2:rgba(255,255,255,.05); }
+    *{box-sizing:border-box} html,body{height:100%}
+    body{ margin:0; font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial; color:var(--text);
+      background: radial-gradient(1100px 650px at 50% 35%,rgba(255,79,216,.18),transparent 55%), radial-gradient(900px 600px at 70% 20%,rgba(255,42,161,.12),transparent 60%), linear-gradient(180deg,var(--bg0),var(--bg1)); overflow-x:hidden; }
+    body:before{ content:""; position:fixed; inset:0; background:radial-gradient(1200px 800px at 50% 40%,transparent 35%,rgba(0,0,0,.60) 100%); pointer-events:none; z-index:0; }
+    canvas{ position:fixed; inset:0; width:100%; height:100%; z-index:0; opacity:.9; pointer-events:none; }
+    header{ position:fixed; top:0; left:0; right:0; display:flex; align-items:center; justify-content:space-between; padding:18px 22px; z-index:20; }
+    .logoMark{ width:34px; height:34px; border-radius:10px; background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),transparent 45%),linear-gradient(135deg,rgba(255,79,216,.95),rgba(255,42,161,.75)); border:1px solid rgba(255,255,255,.18); box-shadow:0 10px 30px rgba(255,79,216,.18); }
+    nav{ display:flex; gap:18px; align-items:center; font-size:13px; text-transform:uppercase; letter-spacing:.12em; }
+    nav a{ color:rgba(255,241,251,.86); text-decoration:none; padding:8px 10px; border-radius:999px; transition:.2s ease; }
+    nav a:hover{ background:rgba(255,255,255,.06); color:var(--text); }
+    .btn{ appearance:none; border:1px solid var(--stroke); background:rgba(255,255,255,.05); color:var(--text); padding:10px 14px; border-radius:12px; font-weight:900; cursor:pointer; transition:.2s ease; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:10px; }
+    .btn:hover{ transform:translateY(-1px); background:rgba(255,255,255,.07); }
+    .btn.primary{ background:linear-gradient(135deg,rgba(255,79,216,.95),rgba(255,42,161,.80)); border-color:rgba(255,255,255,.20); color:#1a0714; }
+    footer{ position:fixed; left:0; right:0; bottom:0; padding:14px 22px; display:flex; justify-content:center; color:rgba(255,241,251,.55); font-size:12px; letter-spacing:.06em; text-transform:uppercase; z-index:5; }
+    @media(max-width:520px){ nav{display:none;} }
+
+    /* Account dropdown */
+    .brand-btn{
+      display:flex; align-items:center; gap:10px;
+      font-weight:900; letter-spacing:.6px;
+      background:none; border:none; color:var(--text);
+      cursor:pointer; padding:4px 8px 4px 0; border-radius:10px;
+      transition:.2s ease;
+    }
+    .brand-btn:hover{ background: rgba(255,255,255,.06); }
+    .acct-dropdown{
+      position:absolute;
+      top:calc(100% + 10px);
+      left:0;
+      min-width:240px;
+      background: rgba(14,6,22,.96);
+      border:1px solid rgba(255,255,255,.18);
+      border-radius:18px;
+      padding:14px;
+      z-index:100;
+      display:none;
+      backdrop-filter:blur(16px);
+      -webkit-backdrop-filter:blur(16px);
+      box-shadow: 0 24px 60px rgba(0,0,0,.6);
+    }
+    .acct-dropdown.open{ display:block; }
+    .acct-name{
+      font-weight:900; font-size:15px;
+      display:flex; align-items:center; gap:6px;
+      margin-bottom:10px;
+    }
+    .acct-divider{
+      height:1px; background:rgba(255,255,255,.1);
+      margin:10px 0;
+    }
+    .acct-link{
+      display:flex; align-items:center; gap:8px;
+      padding:9px 10px; border-radius:12px;
+      color:var(--text); text-decoration:none;
+      font-size:13px; font-weight:700;
+      transition:.15s ease; cursor:pointer;
+      border:none; background:none; width:100%; text-align:left;
+    }
+    .acct-link:hover{ background:rgba(255,255,255,.07); }
+    .acct-link.danger{ color:#ff9090; }
+    .acct-link.primary{ color:var(--pink); }
+    .socials-section{ margin-top:4px; }
+    .socials-section label{
+      font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+      color:rgba(255,241,251,.5); margin:8px 0 4px;
+    }
+    .social-input-row{ display:flex; gap:6px; margin-bottom:6px; }
+    .social-input-row span{ font-size:12px; color:var(--muted); min-width:62px; padding-top:9px; }
+    .social-input-row input{
+      flex:1; padding:8px 10px; border-radius:10px;
+      border:1px solid rgba(255,255,255,.14); background:rgba(0,0,0,.22);
+      color:var(--text); font-size:12px; outline:none;
+    }
+    .social-input-row input:focus{ border-color:rgba(255,79,216,.5); }
+    .save-socials-btn{
+      width:100%; margin-top:6px; padding:9px;
+      border-radius:11px; border:none;
+      background:linear-gradient(135deg,rgba(255,79,216,.9),rgba(255,42,161,.8));
+      color:#1a0714; font-weight:900; font-size:13px; cursor:pointer;
+    }
+    .save-socials-btn:hover{ opacity:.9; }
+    .save-msg{ font-size:11px; margin-top:5px; min-height:14px; color:#a0ffb0; }
+    .badge{ display:inline-block; font-size:10px; padding:2px 7px; border-radius:999px; font-weight:900; letter-spacing:.04em; vertical-align:middle; margin-left:3px; }
+    .badge-dev{ background:linear-gradient(135deg,rgba(255,79,216,.95),rgba(255,42,161,.80)); color:#1a0714; }
+    .badge-mod{ background:linear-gradient(135deg,rgba(80,180,255,.9),rgba(40,120,255,.8)); color:#fff; }
+    .brand-wrap{ position:relative; }
+
+    main{ min-height:100%; display:grid; place-items:center; padding:120px 22px 70px; position:relative; z-index:1; }
+    .hero{ width:min(1100px,100%); text-align:center; }
+    .title{
+      margin:0; font-weight:1000; letter-spacing:.02em; line-height:.95;
+      font-size:clamp(48px,7.4vw,112px);
+      color:#ff79e8;
+      text-shadow: 0 2px 0 rgba(0,0,0,.35), 0 0 60px rgba(255,79,216,.6), 0 22px 70px rgba(255,79,216,.35);
+      display:inline-block; padding:12px 22px; border-radius:28px;
+      border:1px solid rgba(255,79,216,.3);
+      background: radial-gradient(circle at 30% 20%,rgba(255,79,216,.18),transparent 40%), linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+      backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 26px 76px rgba(0,0,0,.42), 0 0 80px rgba(255,79,216,.15);
+    }
+    .subtitle{ margin:18px auto 0; max-width:760px; color:var(--muted); font-size:clamp(14px,1.4vw,18px); line-height:1.5; }
+    .heroActions{ margin-top:26px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+    .glassNote{ margin:26px auto 0; width:min(760px,100%); padding:14px 16px; border-radius:16px; border:1px solid rgba(255,255,255,.14); background:var(--panel); color:rgba(255,241,251,.84); font-size:13px; line-height:1.5; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+  
+    #navAvatar{ overflow:hidden; position:relative; }
+    #navAvatar img{ width:100%; height:100%; object-fit:cover; border-radius:10px; display:block; }
+  </style>
+</head>
+<body>
+
+  <canvas id="fx"></canvas>
+  <header>
+        <div class="brand-wrap">
+      <button class="brand-btn" id="brandBtn" aria-haspopup="true" aria-expanded="false">
+        <div class="logoMark" id="navAvatar" aria-hidden="true"></div>
+        <div>Menu</div>
+      </button>
+      <div class="acct-dropdown" id="acctDropdown"></div>
+    </div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="socials.html">Socials</a>
+      <a href="community.html">Community</a>
+      <a href="communities.html">Communities</a>
+      <a href="developer-panel.html">Developer Panel</a>
+    </nav>
+    <div></div>
+  </header>
+
+  <main>
+    <section class="hero" aria-label="Hero">
+      <h1 class="title">KENTAS LOUNGE</h1>
+      <p class="subtitle">Pink neon landing page. Edit the button links below to your own.</p>
+      <div class="heroActions">
+        <a class="btn primary" href="about.html">About Us</a>
+        <a class="btn" href="socials.html">Socials</a>
+      </div>
+      <div class="glassNote">Tip: Put all HTML files in the same folder when you upload.</div>
+    </section>
+  </main>
+  <footer>&copy; <span id="year"></span> KENTAS LOUNGE</footer>
+  <script>
+    document.getElementById('year').textContent=new Date().getFullYear();
+
+    const c=document.getElementById('fx'),ctx=c.getContext('2d');let w,h,dpr;
+    function resize(){
+      dpr=Math.max(1,Math.min(2,window.devicePixelRatio||1));
+      w=c.width=Math.floor(innerWidth*dpr); h=c.height=Math.floor(innerHeight*dpr);
+      c.style.width=innerWidth+'px'; c.style.height=innerHeight+'px';
+    }
+    window.addEventListener('resize',resize); resize();
+    const rand=(a,b)=>a+Math.random()*(b-a);
+    const stars=Array.from({length:150},()=>({x:rand(0,1),y:rand(0,1),r:rand(0.4,1.6),s:rand(0.05,0.25),a:rand(0.15,0.9)}));
+    let t=0;
+    function frame(){
+      t+=0.008; ctx.clearRect(0,0,w,h);
+      for(let i=0;i<3;i++){
+        const gx=(0.2+i*0.3)+0.06*Math.sin(t+i*1.7),gy=(0.25+i*0.18)+0.05*Math.cos(t+i*1.2);
+        const R=(0.22+i*0.06)*Math.min(w,h),g=ctx.createRadialGradient(gx*w,gy*h,0,gx*w,gy*h,R);
+        g.addColorStop(0,'rgba(255,79,216,0.11)'); g.addColorStop(1,'rgba(255,79,216,0)');
+        ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
+      }
+      for(const s of stars){
+        s.y+=s.s*0.0025; if(s.y>1.05){s.y=-0.05;s.x=rand(0,1);}
+        const x=s.x*w,y=s.y*h,tw=0.35+0.65*Math.sin(t*2+s.x*7);
+        ctx.globalAlpha=Math.max(0.05,s.a*tw); ctx.fillStyle='rgba(255,235,250,1)';
+        ctx.beginPath(); ctx.arc(x,y,s.r*dpr,0,Math.PI*2); ctx.fill();
+      }
+      ctx.globalAlpha=1; requestAnimationFrame(frame);
+    }
+    frame();
+
+  </script>
+<script id="menuDropScript">
+  (function(){
+    var SK='kentas_session_v1',UK='kentas_users_v1',MK='kentas_mods_v1',AVK='kentas_avatars_v1',DEV='kez';
+    function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+    function getSess(){try{return JSON.parse(localStorage.getItem(SK)||'null');}catch{return null;}}
+    function loadU(){try{var r=JSON.parse(localStorage.getItem(UK)||'null');return(r&&r.usersByEmail)?r:{usersByEmail:{},emailByUsername:{}};}catch{return{usersByEmail:{},emailByUsername:{}};}}
+    function loadM(){try{return JSON.parse(localStorage.getItem(MK)||'[]');}catch{return[];}}
+    function loadAv(){try{return JSON.parse(localStorage.getItem(AVK)||'{}');}catch{return{};}}
+    function mkBadge(n){if(n===DEV)return '<span class="badge badge-dev">DEV</span>';if(loadM().includes(n))return '<span class="badge badge-mod">MOD</span>';return '';}
+    // Set nav avatar
+    function setNavAv(uname){
+      var el=document.getElementById('navAvatar'); if(!el) return;
+      var av=loadAv()[uname];
+      if(av&&uname){el.innerHTML='<img src="'+av+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:10px;"/>'; el.style.cssText='background:none;box-shadow:none;border:2px solid rgba(255,79,216,.5);';}
+      else{el.innerHTML=''; el.style.cssText='';}
+    }
+    var sess=getSess(), uname=null;
+    if(sess&&sess.email){var st=loadU(),u=st.usersByEmail[sess.email]; uname=u?(u.username||null):null;}
+    setNavAv(uname);
+    var brandBtn=document.getElementById('brandBtn'),drop=document.getElementById('acctDropdown');
+    if(!brandBtn||!drop) return;
+    function buildDrop(){
+      var av=uname?loadAv()[uname]:null;
+      var avHtml=av?('<img src="'+av+'" style="width:30px;height:30px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid rgba(255,79,216,.45);"/>'):'<span style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,rgba(255,79,216,.85),rgba(255,42,161,.7));display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#1a0714;flex-shrink:0;">'+(uname?esc(uname.slice(0,2).toUpperCase()):'?')+'</span>';
+      if(!uname){
+        drop.innerHTML='<a class="acct-link primary" href="login.html">&#x1F511; Log in</a><a class="acct-link" href="login.html">&#x270F;&#xFE0F; Sign up</a>';
+        return;
+      }
+      drop.innerHTML=
+        '<div style="display:flex;align-items:center;gap:10px;padding:8px 10px 12px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:6px;">'+avHtml+'<div style="font-weight:900;font-size:14px;display:flex;align-items:center;gap:4px;">@'+esc(uname)+mkBadge(uname)+'</div></div>'+
+        '<a class="acct-link" href="profile.html?u='+encodeURIComponent(uname)+'">&#x1F464; My Profile</a>'+
+        '<a class="acct-link" href="edit-profile.html">&#x2699;&#xFE0F; Edit Profile</a>'+
+        '<a class="acct-link" href="community.html">&#x1F4AC; Community</a>'+
+        '<div style="height:1px;background:rgba(255,255,255,.1);margin:6px 0;"></div>'+
+        '<button class="acct-link danger" id="dropLogout">&#x1F6AA; Log out</button>';
+      document.getElementById('dropLogout').onclick=function(){localStorage.removeItem(SK);window.location.href='index.html';};
+    }
+    brandBtn.addEventListener('click',function(e){e.stopPropagation();var o=drop.classList.toggle('open');brandBtn.setAttribute('aria-expanded',o);if(o)buildDrop();});
+    document.addEventListener('click',function(e){if(!drop.contains(e.target)&&e.target!==brandBtn){drop.classList.remove('open');brandBtn.setAttribute('aria-expanded','false');}});
+  })();
+  </script>
+
+<script id="globalSiteTools">
+(function(){
+  var SK='kentas_session_v1',UK='kentas_users_v1',CFG='kentas_site_config_v1';
+  function j(k,d){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d));}catch(e){return d;}}
+  function shade(hex,p){hex=String(hex||'#ff4fd8').replace('#',''); if(hex.length===3) hex=hex.split('').map(x=>x+x).join(''); var n=parseInt(hex,16),r=(n>>16)&255,g=(n>>8)&255,b=n&255; r=Math.max(0,Math.min(255,Math.round(r+(p<0?r:255-r)*p))); g=Math.max(0,Math.min(255,Math.round(g+(p<0?g:255-g)*p))); b=Math.max(0,Math.min(255,Math.round(b+(p<0?b:255-b)*p))); return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);}
+  function rgba(hex,a){hex=String(hex||'#ff4fd8').replace('#',''); if(hex.length===3) hex=hex.split('').map(x=>x+x).join(''); var n=parseInt(hex,16); return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';}
+  function sessUser(){var s=j(SK,null), u=j(UK,{usersByEmail:{}}); return s&&s.email&&u.usersByEmail[s.email]?u.usersByEmail[s.email].username:null;}
+  var c=j(CFG,{title:'KENTAS LOUNGE',subtitle:'Pink neon landing page. Edit the button links below to your own.',note:'Tip: Put all HTML files in the same folder when you upload.',primary:'#ff4fd8',accent:'#ff2aa1'});
+  var primary=c.primary||c.accent||'#ff4fd8', accent=c.accent||shade(primary,-.18);
+  document.documentElement.style.setProperty('--pink',primary); document.documentElement.style.setProperty('--pink2',accent);
+  document.documentElement.style.setProperty('--site-primary',primary); document.documentElement.style.setProperty('--site-accent',accent);
+  var css='body{background:radial-gradient(1100px 650px at 50% 35%,'+rgba(primary,.18)+',transparent 55%),radial-gradient(900px 600px at 70% 20%,'+rgba(accent,.12)+',transparent 60%),linear-gradient(180deg,var(--bg0),var(--bg1))!important}.title{color:'+shade(primary,.18)+'!important;text-shadow:0 2px 0 rgba(0,0,0,.35),0 0 60px '+rgba(primary,.6)+',0 22px 70px '+rgba(primary,.35)+'!important;border-color:'+rgba(primary,.3)+'!important;background:radial-gradient(circle at 30% 20%,'+rgba(primary,.18)+',transparent 40%),linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02))!important}.btn.primary,.save-socials-btn{background:linear-gradient(135deg,'+rgba(primary,.95)+','+rgba(accent,.80)+')!important}.logoMark{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),transparent 45%),linear-gradient(135deg,'+rgba(primary,.95)+','+rgba(accent,.75)+')!important;box-shadow:0 10px 30px '+rgba(primary,.18)+'!important}.badge-dev,.mod-tag{background:linear-gradient(135deg,'+rgba(primary,.95)+','+rgba(accent,.80)+')!important}.acct-link.primary{color:'+primary+'!important}input:focus,textarea:focus{border-color:'+rgba(primary,.55)+'!important}';
+  var st=document.createElement('style'); st.id='dynamicSiteColors'; st.textContent=css; document.head.appendChild(st);
+  var homeTitle=document.querySelector('h1.title'); if(homeTitle && /KENTAS LOUNGE/i.test(homeTitle.textContent||'') && c.title) homeTitle.textContent=c.title;
+  var sub=document.querySelector('.hero .subtitle, main .subtitle'); if(sub && /Pink neon landing page|Edit the button links/i.test(sub.textContent||'') && c.subtitle) sub.textContent=c.subtitle;
+  var note=document.querySelector('.hero .glassNote, main .glassNote'); if(note && /Put all HTML files|Tip:/i.test(note.textContent||'') && c.note) note.textContent=c.note;
+  if(sessUser()){var old=document.getElementById('globalLogoutBtn'); if(old) old.remove(); var b=document.createElement('button'); b.id='globalLogoutBtn'; b.type='button'; b.textContent='Log out'; b.style.cssText='position:fixed;top:18px;right:22px;z-index:9999;border:1px solid rgba(255,255,255,.18);background:rgba(14,6,22,.88);color:#fff1fb;border-radius:12px;padding:10px 14px;font-weight:900;cursor:pointer;backdrop-filter:blur(12px);box-shadow:0 12px 36px rgba(0,0,0,.35)'; b.onclick=function(){localStorage.removeItem(SK);location.href="index.html";}; document.body.appendChild(b);}
+})();
+</script>
+
+</body>
+</html>

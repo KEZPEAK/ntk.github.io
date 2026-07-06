@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>About Us &bull; KENTAS LOUNGE</title>
+  <style>
+    :root{ --bg0:#0b0610; --bg1:#12061a; --pink:#ff4fd8; --pink2:#ff2aa1; --text:#fff1fb; --muted:rgba(255,241,251,.78); --stroke:rgba(255,255,255,.14); --panel:rgba(18,8,24,.58); }
+    *{box-sizing:border-box} html,body{min-height:100%;margin:0;}
+    body{font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;color:var(--text);background:radial-gradient(1100px 650px at 50% 35%,rgba(255,79,216,.18),transparent 55%),radial-gradient(900px 600px at 70% 20%,rgba(255,42,161,.12),transparent 60%),linear-gradient(180deg,var(--bg0),var(--bg1));overflow-x:hidden;}
+    canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.9;pointer-events:none;}
+    header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:18px 22px;z-index:20;}
+    .logoMark{width:34px;height:34px;border-radius:10px;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),transparent 45%),linear-gradient(135deg,rgba(255,79,216,.95),rgba(255,42,161,.75));border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(255,79,216,.18);overflow:hidden;flex-shrink:0;}
+    nav{display:flex;gap:14px;align-items:center;font-size:13px;text-transform:uppercase;letter-spacing:.12em;}
+    nav a{color:rgba(255,241,251,.86);text-decoration:none;padding:8px 10px;border-radius:999px;transition:.2s ease;}
+    nav a:hover{background:rgba(255,255,255,.06);color:var(--text);}
+    nav a.active{color:var(--pink);}
+    .brand-wrap{position:relative;}
+    .brand-btn{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.6px;background:none;border:none;color:var(--text);cursor:pointer;padding:4px 8px 4px 0;border-radius:10px;transition:.2s ease;}
+    .brand-btn:hover{background:rgba(255,255,255,.06);}
+    .acct-dropdown{position:absolute;top:calc(100% + 10px);left:0;min-width:210px;background:rgba(14,6,22,.97);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:10px;z-index:100;display:none;backdrop-filter:blur(16px);box-shadow:0 24px 60px rgba(0,0,0,.6);}
+    .acct-dropdown.open{display:block;}
+    .acct-link{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:12px;color:var(--text);text-decoration:none;font-size:13px;font-weight:700;transition:.15s ease;cursor:pointer;border:none;background:none;width:100%;text-align:left;}
+    .acct-link:hover{background:rgba(255,255,255,.07);}
+    .acct-link.danger{color:#ff9090;}
+    .badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:999px;font-weight:900;letter-spacing:.04em;vertical-align:middle;margin-left:3px;}
+    .badge-dev{background:linear-gradient(135deg,rgba(255,79,216,.95),rgba(255,42,161,.80));color:#1a0714;}
+    .badge-mod{background:linear-gradient(135deg,rgba(80,180,255,.9),rgba(40,120,255,.8));color:#fff;}
+    footer{text-align:center;padding:24px;color:rgba(255,241,251,.4);font-size:12px;letter-spacing:.06em;text-transform:uppercase;position:relative;z-index:1;}
+    @media(max-width:520px){nav{display:none;}}
+
+    main{min-height:100vh;padding:110px 22px 80px;position:relative;z-index:1;width:min(820px,100%);margin:0 auto;}
+
+    /* Page hero */
+    .about-hero{text-align:center;margin-bottom:48px;}
+    .about-hero h1{font-size:42px;font-weight:1000;margin:0 0 12px;background:linear-gradient(135deg,#fff1fb,var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+    .about-hero .tagline{font-size:18px;color:var(--muted);margin:0;}
+
+    /* Content sections (rendered view) */
+    #aboutContent{}
+    .about-section{border:1px solid var(--stroke);background:var(--panel);border-radius:22px;padding:28px;backdrop-filter:blur(10px);margin-bottom:18px;}
+    .about-section h2{font-size:20px;font-weight:1000;margin:0 0 12px;display:flex;align-items:center;gap:10px;}
+    .about-section p{font-size:15px;line-height:1.7;color:var(--muted);margin:0 0 10px;}
+    .about-section p:last-child{margin:0;}
+    .about-section ul{color:var(--muted);font-size:15px;line-height:1.8;padding-left:20px;margin:0;}
+    .about-section ul li{margin-bottom:4px;}
+    .highlight{color:var(--pink);font-weight:700;}
+
+    /* DEV editor */
+    #devEditBar{display:none;position:sticky;top:80px;z-index:10;background:rgba(14,6,22,.92);border:1px solid rgba(255,79,216,.35);border-radius:16px;padding:14px 18px;margin-bottom:20px;backdrop-filter:blur(12px);}
+    #devEditBar .bar-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+    #devEditBar h3{margin:0;font-size:14px;font-weight:900;color:var(--pink);display:flex;align-items:center;gap:6px;}
+    .edit-toggle-btn{padding:9px 18px;border-radius:11px;border:none;background:linear-gradient(135deg,rgba(255,79,216,.9),rgba(255,42,161,.8));color:#1a0714;font-weight:900;font-size:13px;cursor:pointer;}
+    .save-about-btn{padding:9px 18px;border-radius:11px;border:none;background:linear-gradient(135deg,rgba(80,200,120,.9),rgba(40,160,80,.8));color:#0a1a0e;font-weight:900;font-size:13px;cursor:pointer;}
+    .reset-about-btn{padding:9px 16px;border-radius:11px;border:1px solid rgba(255,80,80,.3);background:rgba(255,80,80,.08);color:#ff9090;font-weight:700;font-size:13px;cursor:pointer;}
+    .save-msg-about{font-size:12px;color:#a0ffb0;min-height:16px;}
+    #editorWrap{display:none;margin-bottom:18px;}
+    #aboutEditor{width:100%;min-height:360px;padding:18px;border-radius:18px;border:1px solid rgba(255,79,216,.3);background:rgba(0,0,0,.3);color:var(--text);font-size:14px;font-family:ui-monospace,monospace;line-height:1.65;outline:none;resize:vertical;}
+    #aboutEditor:focus{border-color:rgba(255,79,216,.6);}
+    .editor-hint{font-size:12px;color:rgba(255,241,251,.35);margin-top:6px;line-height:1.6;}
+    /* Formatting toolbar */
+    .fmt-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+    .fmt-btn{padding:5px 12px;border-radius:8px;border:1px solid var(--stroke);background:rgba(255,255,255,.06);color:var(--text);font-size:12px;font-weight:700;cursor:pointer;transition:.15s;}
+    .fmt-btn:hover{background:rgba(255,255,255,.12);}
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+  <header>
+    <div class="brand-wrap">
+      <button class="brand-btn" id="brandBtn" aria-haspopup="true" aria-expanded="false">
+        <div class="logoMark" id="navAvatar"></div>
+        <div>Menu</div>
+      </button>
+      <div class="acct-dropdown" id="acctDropdown"></div>
+    </div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html" class="active">About</a>
+      <a href="socials.html">Socials</a>
+      <a href="community.html">Community</a>
+      <a href="communities.html">Communities</a>
+      <a href="developer-panel.html">Developer Panel</a>
+    </nav>
+    <div></div>
+  </header>
+
+  <main>
+    <div class="about-hero">
+      <h1>KENTAS LOUNGE</h1>
+      <p class="tagline">Your CS2 community hub &mdash; tips, clips, and connection.</p>
+    </div>
+
+    <!-- DEV editor bar (only visible to kez) -->
+    <div id="devEditBar">
+      <div class="bar-row">
+        <h3>&#x1F6E0;&#xFE0F; Developer Editor</h3>
+        <button class="edit-toggle-btn" id="editToggleBtn">&#x270F;&#xFE0F; Edit Page</button>
+        <button class="save-about-btn" id="saveAboutBtn" style="display:none;">&#x2713; Save</button>
+        <button class="reset-about-btn" id="resetAboutBtn" style="display:none;">Reset to Default</button>
+        <span class="save-msg-about" id="saveMsgAbout"></span>
+      </div>
+    </div>
+
+    <!-- Editor (DEV only) -->
+    <div id="editorWrap">
+      <div class="fmt-bar">
+        <button class="fmt-btn" data-insert="## ">H2</button>
+        <button class="fmt-btn" data-insert="### ">H3</button>
+        <button class="fmt-btn" data-insert="**Bold**">Bold</button>
+        <button class="fmt-btn" data-insert="*Italic*">Italic</button>
+        <button class="fmt-btn" data-insert="\n- ">• List item</button>
+        <button class="fmt-btn" data-insert="\n---\n">Divider</button>
+        <button class="fmt-btn" data-insert="[pink]text[/pink]">Pink text</button>
+      </div>
+      <textarea id="aboutEditor" spellcheck="true"></textarea>
+      <p class="editor-hint">Supports Markdown-like formatting: ## Heading, **bold**, *italic*, - list items, [pink]text[/pink] for pink highlight.</p>
+    </div>
+
+    <!-- Rendered about content -->
+    <div id="aboutContent"></div>
+  </main>
+
+  <footer>&copy; 2026 KENTAS LOUNGE</footer>
+
+  <script>
+  // Stars
+  (function(){
+    const c=document.getElementById('fx'),ctx=c.getContext('2d');let w,h,dpr;
+    function resize(){dpr=Math.max(1,Math.min(2,devicePixelRatio||1));w=c.width=Math.floor(innerWidth*dpr);h=c.height=Math.floor(innerHeight*dpr);c.style.width=innerWidth+'px';c.style.height=innerHeight+'px';}
+    addEventListener('resize',resize);resize();
+    const rand=(a,b)=>a+Math.random()*(b-a),stars=Array.from({length:130},()=>({x:rand(0,1),y:rand(0,1),r:rand(.4,1.6),s:rand(.05,.25),a:rand(.15,.9)}));let t=0;
+    function frame(){t+=.008;ctx.clearRect(0,0,w,h);for(let i=0;i<3;i++){const gx=(.2+i*.3)+.06*Math.sin(t+i*1.7),gy=(.25+i*.18)+.05*Math.cos(t+i*1.2),R=(.22+i*.06)*Math.min(w,h),g=ctx.createRadialGradient(gx*w,gy*h,0,gx*w,gy*h,R);g.addColorStop(0,'rgba(255,79,216,.11)');g.addColorStop(1,'rgba(255,79,216,0)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}for(const s of stars){s.y+=s.s*.0025;if(s.y>1.05){s.y=-.05;s.x=rand(0,1);}ctx.globalAlpha=Math.max(.05,s.a*(.35+.65*Math.sin(t*2+s.x*7)));ctx.fillStyle='rgba(255,235,250,1)';ctx.beginPath();ctx.arc(s.x*w,s.y*h,s.r*dpr,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;requestAnimationFrame(frame);}
+    frame();
+  })();
+  </script>
+
+  <script>
+  (function(){
+    var SK='kentas_session_v1',UK='kentas_users_v1',MK='kentas_mods_v1',AVK='kentas_avatars_v1',ABOUT_KEY='kentas_about_v1',DEV='kez';
+    function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+    function getSess(){try{return JSON.parse(localStorage.getItem(SK)||'null');}catch{return null;}}
+    function loadU(){try{var r=JSON.parse(localStorage.getItem(UK)||'null');return(r&&r.usersByEmail)?r:{usersByEmail:{},emailByUsername:{}};}catch{return{usersByEmail:{},emailByUsername:{}};}}
+    function loadM(){try{return JSON.parse(localStorage.getItem(MK)||'[]');}catch{return[];}}
+    function loadAv(){try{return JSON.parse(localStorage.getItem(AVK)||'{}');}catch{return{};}}
+
+    var sess=getSess(),uname=null;
+    if(sess&&sess.email){var st=loadU(),u=st.usersByEmail[sess.email];uname=u?(u.username||null):null;}
+    var isDev=(uname===DEV);
+
+    // Nav avatar
+    (function(){
+      var el=document.getElementById('navAvatar');if(!el)return;
+      var av=uname?loadAv()[uname]:null;
+      if(av){el.innerHTML='<img src="'+av+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:10px;"/>';el.style.cssText='background:none;box-shadow:none;border:2px solid rgba(255,79,216,.5);overflow:hidden;';}
+    })();
+
+    // Menu dropdown
+    var brandBtn=document.getElementById('brandBtn'),drop=document.getElementById('acctDropdown');
+    function mkBadge(n){if(n===DEV)return '<span class="badge badge-dev">DEV</span>';if(loadM().includes(n))return '<span class="badge badge-mod">MOD</span>';return '';}
+    function buildDrop(){
+      var av=uname?loadAv()[uname]:null;
+      var avH=av?('<img src="'+av+'" style="width:30px;height:30px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid rgba(255,79,216,.45);"/>'):'<span style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,rgba(255,79,216,.85),rgba(255,42,161,.7));display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#1a0714;flex-shrink:0;">'+(uname?esc(uname.slice(0,2).toUpperCase()):'?')+'</span>';
+      if(!uname){drop.innerHTML='<a class="acct-link primary" href="login.html">&#x1F511; Log in</a><a class="acct-link" href="login.html">&#x270F;&#xFE0F; Sign up</a>';return;}
+      drop.innerHTML='<div style="display:flex;align-items:center;gap:10px;padding:8px 10px 12px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:6px;">'+avH+'<div style="font-weight:900;font-size:14px;display:flex;align-items:center;gap:4px;">@'+esc(uname)+mkBadge(uname)+'</div></div>'+
+        '<a class="acct-link" href="profile.html?u='+encodeURIComponent(uname)+'">&#x1F464; My Profile</a>'+
+        '<a class="acct-link" href="edit-profile.html">&#x2699;&#xFE0F; Edit Profile</a>'+
+        '<a class="acct-link" href="community.html">&#x1F4AC; Community</a>'+
+        '<a class="acct-link" href="communities.html">&#x1F3D8; Communities</a>'+
+        '<div style="height:1px;background:rgba(255,255,255,.1);margin:6px 0;"></div>'+
+        '<button class="acct-link danger" id="dropLogout">&#x1F6AA; Log out</button>';
+      document.getElementById('dropLogout').onclick=function(){localStorage.removeItem(SK);location.href='index.html';};
+    }
+    brandBtn.addEventListener('click',function(e){e.stopPropagation();var o=drop.classList.toggle('open');brandBtn.setAttribute('aria-expanded',o);if(o)buildDrop();});
+    document.addEventListener('click',function(e){if(!drop.contains(e.target)&&e.target!==brandBtn){drop.classList.remove('open');brandBtn.setAttribute('aria-expanded','false');}});
+
+    // ── About content ──
+    var DEFAULT_CONTENT = [
+      '## 🎮 Welcome to KENTAS LOUNGE',
+      'KENTAS LOUNGE is a fan-built community website dedicated to CS2 players who want to level up their game and connect with others.',
+      '',
+      '## 💡 What We Offer',
+      '- **Community Feed** — Share tips, smoke lineups, crosshair setups, clips and screenshots with everyone.',
+      '- **Custom Communities** — Create your own community space like a subreddit, own it, pin posts, and manage members.',
+      '- **Player Profiles** — Every member has a profile showing their avatar, bio, socials, and posts.',
+      '- **Roles** — DEV and MOD badges to keep the community safe and well-moderated.',
+      '',
+      '## 👤 Who Made This?',
+      'This website was created and is maintained by [pink]KEZ[/pink], the developer and founder of KENTAS LOUNGE.',
+      '',
+      '## 📌 Our Rules',
+      '- Be respectful to all members.',
+      '- No spam or self-promotion outside dedicated spaces.',
+      '- Keep posts relevant — CS2 tips, clips, and community chat only.',
+      '- Breaking rules may result in removal from communities or the site.',
+      '',
+      '## 🚀 What’s Coming',
+      'We’re always improving KENTAS LOUNGE. Expect more features, better profiles, and deeper community tools in the future.',
+    ].join('\n');
+
+    function loadAbout(){try{return localStorage.getItem(ABOUT_KEY)||DEFAULT_CONTENT;}catch{return DEFAULT_CONTENT;}}
+    function saveAbout(t){localStorage.setItem(ABOUT_KEY,t);}
+
+    // Markdown-like renderer
+    function renderMarkdown(raw){
+      var lines=raw.split('\n');
+      var html='',inList=false;
+      for(var i=0;i<lines.length;i++){
+        var line=lines[i];
+        // headings
+        if(line.startsWith('### ')){
+          if(inList){html+='</ul>';inList=false;}
+          html+='<div class="about-section"><h2 style="font-size:17px;">'+renderInline(line.slice(4))+'</h2>';
+          // collect following content into same section
+          var body='';
+          i++;
+          while(i<lines.length&&!lines[i].startsWith('## ')&&!lines[i].startsWith('### ')&&lines[i]!=='---'){
+            body+=lines[i]+'\n'; i++;
+          }
+          i--;
+          if(body.trim()) html+=renderBody(body);
+          html+='</div>';
+        } else if(line.startsWith('## ')){
+          if(inList){html+='</ul>';inList=false;}
+          html+='<div class="about-section"><h2>'+renderInline(line.slice(3))+'</h2>';
+          var body2='';
+          i++;
+          while(i<lines.length&&!lines[i].startsWith('## ')&&!lines[i].startsWith('### ')&&lines[i]!=='---'){
+            body2+=lines[i]+'\n'; i++;
+          }
+          i--;
+          if(body2.trim()) html+=renderBody(body2);
+          html+='</div>';
+        } else if(line==='---'){
+          html+='<hr style="border:none;border-top:1px solid rgba(255,255,255,.12);margin:8px 0;"/>';
+        }
+        // standalone paragraphs (not inside a section)
+      }
+      return html||'<div class="about-section"><p style="color:var(--muted);">No content yet.</p></div>';
+    }
+
+    function renderBody(raw){
+      var lines=raw.split('\n'), html='', inList=false;
+      for(var i=0;i<lines.length;i++){
+        var line=lines[i].trimEnd();
+        if(line.startsWith('- ')){
+          if(!inList){html+='<ul>';inList=true;}
+          html+='<li>'+renderInline(line.slice(2))+'</li>';
+        } else {
+          if(inList){html+='</ul>';inList=false;}
+          if(line.trim()) html+='<p>'+renderInline(line)+'</p>';
+        }
+      }
+      if(inList) html+='</ul>';
+      return html;
+    }
+
+    function renderInline(t){
+      // escape HTML first
+      t=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      // bold, italic, pink
+      t=t.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+      t=t.replace(/\*(.+?)\*/g,'<em>$1</em>');
+      t=t.replace(/\[pink\](.+?)\[\/pink\]/g,'<span class="highlight">$1</span>');
+      return t;
+    }
+
+    function displayContent(){
+      document.getElementById('aboutContent').innerHTML=renderMarkdown(loadAbout());
+    }
+    displayContent();
+
+    // ── DEV editor ──
+    if(isDev){
+      document.getElementById('devEditBar').style.display='block';
+      var editing=false;
+      var editor=document.getElementById('aboutEditor');
+      var editorWrap=document.getElementById('editorWrap');
+      var editToggle=document.getElementById('editToggleBtn');
+      var saveBtn=document.getElementById('saveAboutBtn');
+      var resetBtn=document.getElementById('resetAboutBtn');
+      var saveMsg=document.getElementById('saveMsgAbout');
+
+      editToggle.onclick=function(){
+        editing=!editing;
+        if(editing){
+          editor.value=loadAbout();
+          editorWrap.style.display='block';
+          saveBtn.style.display='';
+          resetBtn.style.display='';
+          editToggle.textContent='&#128065;&#65039; Preview';
+          editToggle.innerHTML='&#x1F441;&#xFE0F; Preview';
+        } else {
+          editorWrap.style.display='none';
+          saveBtn.style.display='none';
+          resetBtn.style.display='none';
+          editToggle.innerHTML='&#x270F;&#xFE0F; Edit Page';
+        }
+      };
+
+      saveBtn.onclick=function(){
+        saveAbout(editor.value);
+        displayContent();
+        saveMsg.textContent='Saved!';
+        setTimeout(function(){saveMsg.textContent='';},2000);
+      };
+
+      resetBtn.onclick=function(){
+        if(!confirm('Reset to default content? This cannot be undone.')) return;
+        editor.value=DEFAULT_CONTENT;
+        saveAbout(DEFAULT_CONTENT);
+        displayContent();
+        saveMsg.textContent='Reset!';
+        setTimeout(function(){saveMsg.textContent='';},2000);
+      };
+
+      // Format toolbar
+      document.querySelectorAll('.fmt-btn').forEach(function(btn){
+        btn.onclick=function(){
+          var ins=btn.getAttribute('data-insert').replace(/\\n/g,'\n');
+          var s=editor.selectionStart,e=editor.selectionEnd;
+          editor.value=editor.value.slice(0,s)+ins+editor.value.slice(e);
+          editor.selectionStart=editor.selectionEnd=s+ins.length;
+          editor.focus();
+        };
+      });
+
+      // Auto-save on Ctrl+S
+      editor.addEventListener('keydown',function(e){
+        if((e.ctrlKey||e.metaKey)&&e.key==='s'){
+          e.preventDefault();
+          saveBtn.click();
+        }
+      });
+    }
+  })();
+  </script>
+
+<script id="globalSiteTools">
+(function(){
+  var SK='kentas_session_v1',UK='kentas_users_v1',CFG='kentas_site_config_v1';
+  function j(k,d){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d));}catch(e){return d;}}
+  function shade(hex,p){hex=String(hex||'#ff4fd8').replace('#',''); if(hex.length===3) hex=hex.split('').map(x=>x+x).join(''); var n=parseInt(hex,16),r=(n>>16)&255,g=(n>>8)&255,b=n&255; r=Math.max(0,Math.min(255,Math.round(r+(p<0?r:255-r)*p))); g=Math.max(0,Math.min(255,Math.round(g+(p<0?g:255-g)*p))); b=Math.max(0,Math.min(255,Math.round(b+(p<0?b:255-b)*p))); return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);}
+  function rgba(hex,a){hex=String(hex||'#ff4fd8').replace('#',''); if(hex.length===3) hex=hex.split('').map(x=>x+x).join(''); var n=parseInt(hex,16); return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';}
+  function sessUser(){var s=j(SK,null), u=j(UK,{usersByEmail:{}}); return s&&s.email&&u.usersByEmail[s.email]?u.usersByEmail[s.email].username:null;}
+  var c=j(CFG,{title:'KENTAS LOUNGE',subtitle:'Pink neon landing page. Edit the button links below to your own.',note:'Tip: Put all HTML files in the same folder when you upload.',primary:'#ff4fd8',accent:'#ff2aa1'});
+  var primary=c.primary||c.accent||'#ff4fd8', accent=c.accent||shade(primary,-.18);
+  document.documentElement.style.setProperty('--pink',primary); document.documentElement.style.setProperty('--pink2',accent);
+  document.documentElement.style.setProperty('--site-primary',primary); document.documentElement.style.setProperty('--site-accent',accent);
+  var css='body{background:radial-gradient(1100px 650px at 50% 35%,'+rgba(primary,.18)+',transparent 55%),radial-gradient(900px 600px at 70% 20%,'+rgba(accent,.12)+',transparent 60%),linear-gradient(180deg,var(--bg0),var(--bg1))!important}.title{color:'+shade(primary,.18)+'!important;text-shadow:0 2px 0 rgba(0,0,0,.35),0 0 60px '+rgba(primary,.6)+',0 22px 70px '+rgba(primary,.35)+'!important;border-color:'+rgba(primary,.3)+'!important;background:radial-gradient(circle at 30% 20%,'+rgba(primary,.18)+',transparent 40%),linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02))!important}.btn.primary,.save-socials-btn{background:linear-gradient(135deg,'+rgba(primary,.95)+','+rgba(accent,.80)+')!important}.logoMark{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),transparent 45%),linear-gradient(135deg,'+rgba(primary,.95)+','+rgba(accent,.75)+')!important;box-shadow:0 10px 30px '+rgba(primary,.18)+'!important}.badge-dev,.mod-tag{background:linear-gradient(135deg,'+rgba(primary,.95)+','+rgba(accent,.80)+')!important}.acct-link.primary{color:'+primary+'!important}input:focus,textarea:focus{border-color:'+rgba(primary,.55)+'!important}';
+  var st=document.createElement('style'); st.id='dynamicSiteColors'; st.textContent=css; document.head.appendChild(st);
+  var homeTitle=document.querySelector('h1.title'); if(homeTitle && /KENTAS LOUNGE/i.test(homeTitle.textContent||'') && c.title) homeTitle.textContent=c.title;
+  var sub=document.querySelector('.hero .subtitle, main .subtitle'); if(sub && /Pink neon landing page|Edit the button links/i.test(sub.textContent||'') && c.subtitle) sub.textContent=c.subtitle;
+  var note=document.querySelector('.hero .glassNote, main .glassNote'); if(note && /Put all HTML files|Tip:/i.test(note.textContent||'') && c.note) note.textContent=c.note;
+  if(sessUser()){var old=document.getElementById('globalLogoutBtn'); if(old) old.remove(); var b=document.createElement('button'); b.id='globalLogoutBtn'; b.type='button'; b.textContent='Log out'; b.style.cssText='position:fixed;top:18px;right:22px;z-index:9999;border:1px solid rgba(255,255,255,.18);background:rgba(14,6,22,.88);color:#fff1fb;border-radius:12px;padding:10px 14px;font-weight:900;cursor:pointer;backdrop-filter:blur(12px);box-shadow:0 12px 36px rgba(0,0,0,.35)'; b.onclick=function(){localStorage.removeItem(SK);location.href="index.html";}; document.body.appendChild(b);}
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Log in • KENTAS LOUNGE</title>
+  <style>
+    :root{
+      --bg0:#0b0610;
+      --bg1:#12061a;
+      --pink:#ff4fd8;
+      --pink2:#ff2aa1;
+      --text:#fff1fb;
+      --muted:rgba(255,241,251,.78);
+      --stroke:rgba(255,255,255,.14);
+      --panel:rgba(18,8,24,.58);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1100px 650px at 50% 35%, rgba(255,79,216,.18), transparent 55%),
+        radial-gradient(900px 600px at 70% 20%, rgba(255,42,161,.12), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+    }
+    body:before{
+      content:"";
+      position:fixed; inset:0;
+      background: radial-gradient(1200px 800px at 50% 40%, transparent 35%, rgba(0,0,0,.60) 100%);
+      pointer-events:none;
+      z-index:0;
+    }
+    canvas{
+      position:fixed; inset:0;
+      width:100%; height:100%;
+      z-index:0;
+      opacity:.9;
+      pointer-events:none;
+    }
+
+    header{
+      position:fixed;
+      top:0; left:0; right:0;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:18px 22px;
+      z-index:10;
+    }
+    .brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.6px}
+    .logoMark{
+      width:34px;height:34px;border-radius:10px;
+      background:
+        radial-gradient(circle at 35% 30%, rgba(255,255,255,.35), transparent 45%),
+        linear-gradient(135deg, rgba(255,79,216,.95), rgba(255,42,161,.75));
+      border:1px solid rgba(255,255,255,.18);
+      box-shadow:0 10px 30px rgba(255,79,216,.18);
+    }
+    nav{
+      display:flex; gap:18px; align-items:center;
+      font-size:13px; text-transform:uppercase; letter-spacing:.12em;
+    }
+    nav a{
+      color:rgba(255,241,251,.86);
+      text-decoration:none;
+      padding:8px 10px;
+      border-radius:999px;
+      transition:.2s ease;
+    }
+    nav a:hover{ background: rgba(255,255,255,.06); color:var(--text); }
+
+    .btn{
+      appearance:none;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.05);
+      color:var(--text);
+      padding:10px 14px;
+      border-radius:12px;
+      font-weight:800;
+      cursor:pointer;
+      transition:.2s ease;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+    }
+    .btn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.07); }
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(255,79,216,.95), rgba(255,42,161,.80));
+      border-color: rgba(255,255,255,.20);
+      color:#1a0714;
+    }
+
+    main{
+      min-height:100%;
+      display:grid;
+      place-items:center;
+      padding:120px 22px 70px;
+      position:relative;
+      z-index:1;
+    }
+    .card{
+      width:min(520px, 100%);
+      border:1px solid rgba(255,255,255,.16);
+      background: var(--panel);
+      border-radius:22px;
+      padding:18px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 26px 76px rgba(0,0,0,.42);
+    }
+    .card h1{
+      margin:0;
+      font-size:28px;
+      font-weight:1000;
+      letter-spacing:.02em;
+    }
+    .sub{
+      margin:10px 0 0;
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.5;
+    }
+
+    .tabs{
+      margin-top:14px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    .tab{
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.04);
+      border-radius:14px;
+      padding:10px 12px;
+      font-weight:900;
+      cursor:pointer;
+    }
+    .tab.active{
+      background: linear-gradient(135deg, rgba(255,79,216,.92), rgba(255,42,161,.75));
+      color:#1a0714;
+      border-color: rgba(255,255,255,.20);
+    }
+
+    form{ margin-top:14px; display:none; }
+    form.active{ display:block; }
+
+    label{ display:block; margin:10px 0 6px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:rgba(255,241,251,.78); }
+    input{
+      width:100%;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.18);
+      color: var(--text);
+      outline: none;
+    }
+    input:focus{ border-color: rgba(255,79,216,.55); box-shadow: 0 0 0 3px rgba(255,79,216,.18); }
+
+    .row{
+      margin-top:14px;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+    .msg{
+      margin-top:12px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.04);
+      color: rgba(255,241,251,.9);
+      font-size:13px;
+      display:none;
+    }
+    .msg.show{ display:block; }
+    .msg.ok{ border-color: rgba(255,79,216,.35); }
+    .msg.err{ border-color: rgba(255,120,120,.35); }
+
+    .tiny{
+      margin-top:12px;
+      color: rgba(255,241,251,.60);
+      font-size: 12px;
+      line-height:1.5;
+    }
+
+    footer{
+      position:fixed; left:0; right:0; bottom:0;
+      padding:14px 22px;
+      display:flex; justify-content:center;
+      color: rgba(255,241,251,.55);
+      font-size:12px;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+      z-index:5;
+    }
+
+    @media (max-width:520px){
+      nav{ display:none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+
+  <header>
+    <div class="brand">
+      <div class="logoMark" aria-hidden="true"></div>
+      <div>KENTAS</div>
+    </div>
+
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="socials.html">Socials</a>
+          <a href="developer-panel.html">Developer Panel</a>
+    </nav>
+
+    <div>
+      <a class="btn" href="index.html">Back</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h1>Log in</h1>
+      <p class="sub">Sign in or create an account.</p>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" id="tabSignIn" type="button">Sign in</button>
+        <button class="tab" id="tabSignUp" type="button">Sign up</button>
+      </div>
+
+      <div class="msg" id="msg"></div>
+
+      <form id="signInForm" class="active" autocomplete="on">
+        <label for="siUsername">Username</label>
+        <input id="siUsername" type="text" placeholder="your username" required autocomplete="username" />
+
+        <label for="siPassword">Password</label>
+        <input id="siPassword" type="password" placeholder="••••••••" required />
+
+        <div class="row">
+          <button class="btn primary" type="submit">Sign in</button>
+          <button class="btn" type="button" id="signOutBtn">Sign out</button>
+        </div>
+      </form>
+
+      <form id="signUpForm" autocomplete="on">
+  <label for="suEmail">Email</label>
+  <input id="suEmail" type="email" placeholder="you@example.com" required />
+
+  <label for="suUsername">Username</label>
+  <input id="suUsername" type="text" placeholder="kentaslounge" minlength="3" maxlength="20" required />
+
+  <label for="suPassword">Password</label>
+  <input id="suPassword" type="password" placeholder="Create a password" minlength="6" required />
+
+  <div class="row">
+    <button class="btn primary" type="submit">Create account</button>
+  </div>
+</form>
+
+      <p class="tiny">
+        Note: This is a simple demo login using <code>localStorage</code> (not secure). For real accounts, use a backend (e.g. Supabase/Firebase).
+      </p>
+    </section>
+  </main>
+
+  <footer>© <span id="year"></span> KENTAS LOUNGE</footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    // --- Demo auth storage (NOT secure) ---
+    const USERS_KEY = "kentas_users_v1";
+    const SESSION_KEY = "kentas_session_v1";
+
+    function loadUsers(){
+  // shape:
+  // {
+  //   usersByEmail: { "a@b.com": { password, username } },
+  //   emailByUsername: { "username": "a@b.com" }
+  // }
+  try {
+    const raw = JSON.parse(localStorage.getItem(USERS_KEY) || "null");
+    if (raw && raw.usersByEmail && raw.emailByUsername) return raw;
+
+    // Backward compatibility if you already created accounts with the old format
+    // (old format was: { "email": { password } })
+    if (raw && typeof raw === "object" && !raw.usersByEmail) {
+      const usersByEmail = {};
+      const emailByUsername = {};
+      for (const [email, data] of Object.entries(raw)) {
+        usersByEmail[email] = { password: data?.password || "", username: "" };
+      }
+      return { usersByEmail, emailByUsername };
+    }
+
+    return { usersByEmail: {}, emailByUsername: {} };
+  } catch {
+    return { usersByEmail: {}, emailByUsername: {} };
+  }
+}
+
+function saveUsers(store){
+  localStorage.setItem(USERS_KEY, JSON.stringify(store));
+}
+    function saveUsers(users){
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+    function setSession(email){
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ email, ts: Date.now() }));
+    }
+    function clearSession(){
+      localStorage.removeItem(SESSION_KEY);
+    }
+    function getSession(){
+      try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); }
+      catch { return null; }
+    }
+    function showMsg(text, type){
+      const el = document.getElementById("msg");
+      el.textContent = text;
+      el.className = "msg show " + (type === "ok" ? "ok" : "err");
+    }
+
+    // Tabs
+    const tabSignIn = document.getElementById("tabSignIn");
+    const tabSignUp = document.getElementById("tabSignUp");
+    const signInForm = document.getElementById("signInForm");
+    const signUpForm = document.getElementById("signUpForm");
+
+    function activate(which){
+      const isIn = which === "in";
+      tabSignIn.classList.toggle("active", isIn);
+      tabSignUp.classList.toggle("active", !isIn);
+      signInForm.classList.toggle("active", isIn);
+      signUpForm.classList.toggle("active", !isIn);
+      document.getElementById("msg").className = "msg";
+      document.getElementById("msg").textContent = "";
+    }
+    tabSignIn.addEventListener("click", () => activate("in"));
+    tabSignUp.addEventListener("click", () => activate("up"));
+
+function normalizeUsername(u){
+  return (u || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "_")          // spaces -> underscores
+    .replace(/[^a-z0-9_]/g, "");   // only a-z, 0-9, underscore
+}
+
+    // Sign up
+    signUpForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+
+  const email = document.getElementById("suEmail").value.trim().toLowerCase();
+  const usernameRaw = document.getElementById("suUsername").value;
+  const username = normalizeUsername(usernameRaw);
+  const password = document.getElementById("suPassword").value;
+
+  if (username.length < 3) return showMsg("Username must be at least 3 characters.", "err");
+  if (username.length > 20) return showMsg("Username must be 20 characters or less.", "err");
+
+  const store = loadUsers();
+  const { usersByEmail, emailByUsername } = store;
+
+  if (usersByEmail[email]) return showMsg("Account already exists. Please sign in.", "err");
+
+  if (emailByUsername[username]) {
+    return showMsg("That username is taken. Please choose another.", "err");
+  }
+
+  usersByEmail[email] = { password, username, joinedAt: Date.now() };     // demo only
+  emailByUsername[username] = email;
+
+  saveUsers(store);
+  setSession(email);
+  showMsg("Account created. You’re now signed in.", "ok");
+
+  setTimeout(() => window.location.href = "community.html", 700);
+});
+
+    // Sign in
+    signInForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const usernameInput = document.getElementById("siUsername").value.trim().toLowerCase().replace(/\s+/g,"_").replace(/[^a-z0-9_]/g,"");
+      const password = document.getElementById("siPassword").value;
+
+      const store = loadUsers();
+      const email = store.emailByUsername[usernameInput];
+      const user = email ? store.usersByEmail[email] : null;
+      if (!user || user.password !== password){
+        return showMsg("Wrong username or password.", "err");
+      }
+      setSession(email);
+      showMsg("Signed in successfully.", "ok");
+      setTimeout(() => window.location.href = "community.html", 700);
+    });
+
+    // Sign out
+    document.getElementById("signOutBtn").addEventListener("click", () => {
+      clearSession();
+      showMsg("Signed out.", "ok");
+    });
+
+    // Prefill if session exists
+    const session = getSession();
+    if (session?.email){
+      
+      showMsg("You’re already signed in as " + session.email, "ok");
+    }
+
+    // Particles (same vibe)
+    const c = document.getElementById("fx");
+    const ctx = c.getContext("2d");
+    let w, h, dpr;
+    function resize(){
+      dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+      w = c.width = Math.floor(innerWidth * dpr);
+      h = c.height = Math.floor(innerHeight * dpr);
+      c.style.width = innerWidth + "px";
+      c.style.height = innerHeight + "px";
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    const rand = (a,b)=> a + Math.random()*(b-a);
+    const stars = Array.from({length: 140}, () => ({
+      x: rand(0,1), y: rand(0,1),
+      r: rand(0.4, 1.6),
+      s: rand(0.05, 0.25),
+      a: rand(0.15, 0.9)
+    }));
+    let t = 0;
+    function frame(){
+      t += 0.008;
+      ctx.clearRect(0,0,w,h);
+
+      for (let i=0;i<3;i++){
+        const gx = (0.2 + i*0.3) + 0.06*Math.sin(t + i*1.7);
+        const gy = (0.25 + i*0.18) + 0.05*Math.cos(t + i*1.2);
+        const R  = (0.22 + i*0.06) * Math.min(w,h);
+        const grad = ctx.createRadialGradient(gx*w, gy*h, 0, gx*w, gy*h, R);
+        grad.addColorStop(0, "rgba(255,79,216,0.11)");
+        grad.addColorStop(1, "rgba(255,79,216,0)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0,0,w,h);
+      }
+
+      for (const s of stars){
+        s.y += s.s * 0.0025;
+        if (s.y > 1.05) { s.y = -0.05; s.x = rand(0,1); }
+        const x = s.x*w, y = s.y*h;
+        const tw = 0.35 + 0.65*Math.sin(t*2 + s.x*7);
+        ctx.globalAlpha = Math.max(0.05, s.a * tw);
+        ctx.fillStyle = "rgba(255,235,250,1)";
+        ctx.beginPath();
+        ctx.arc(x, y, s.r*dpr, 0, Math.PI*2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(frame);
+    }
+    frame();
+  </script>
+
+<script id="globalSiteTools">
+(function(){
+  var SK='kentas_session_v1',UK='kentas_users_v1',CFG='kentas_site_config_v1';
+  function j(k,d){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d));}catch(e){return d;}}
+  function shade(hex,p){hex=String(hex||'#ff4fd8').replace('#',''); if(hex.length===3) hex=hex.split('').map(x=>x+x).join(''); var n=parseInt(hex,16),r=(n>>16)&255,g=(n>>8)&255,b=n&255; r=Math.max(0,Math.min(255,Math.round(r+(p<0?r:255-r)*p))); g=Math.max(0,Math.min(255,Math.round(g+(p<0?g:255-g)*p))); b=Math.max(0,Math.min(255,Math.round(b+(p<0?b:255-b)*p))); return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);}
+  function rgba(hex,a){hex=String(hex||'#ff4fd8').replace('#',''); if(hex.length===3) hex=hex.split('').map(x=>x+x).join(''); var n=parseInt(hex,16); return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';}
+  function sessUser(){var s=j(SK,null), u=j(UK,{usersByEmail:{}}); return s&&s.email&&u.usersByEmail[s.email]?u.usersByEmail[s.email].username:null;}
+  var c=j(CFG,{title:'KENTAS LOUNGE',subtitle:'Pink neon landing page. Edit the button links below to your own.',note:'Tip: Put all HTML files in the same folder when you upload.',primary:'#ff4fd8',accent:'#ff2aa1'});
+  var primary=c.primary||c.accent||'#ff4fd8', accent=c.accent||shade(primary,-.18);
+  document.documentElement.style.setProperty('--pink',primary); document.documentElement.style.setProperty('--pink2',accent);
+  document.documentElement.style.setProperty('--site-primary',primary); document.documentElement.style.setProperty('--site-accent',accent);
+  var css='body{background:radial-gradient(1100px 650px at 50% 35%,'+rgba(primary,.18)+',transparent 55%),radial-gradient(900px 600px at 70% 20%,'+rgba(accent,.12)+',transparent 60%),linear-gradient(180deg,var(--bg0),var(--bg1))!important}.title{color:'+shade(primary,.18)+'!important;text-shadow:0 2px 0 rgba(0,0,0,.35),0 0 60px '+rgba(primary,.6)+',0 22px 70px '+rgba(primary,.35)+'!important;border-color:'+rgba(primary,.3)+'!important;background:radial-gradient(circle at 30% 20%,'+rgba(primary,.18)+',transparent 40%),linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02))!important}.btn.primary,.save-socials-btn{background:linear-gradient(135deg,'+rgba(primary,.95)+','+rgba(accent,.80)+')!important}.logoMark{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),transparent 45%),linear-gradient(135deg,'+rgba(primary,.95)+','+rgba(accent,.75)+')!important;box-shadow:0 10px 30px '+rgba(primary,.18)+'!important}.badge-dev,.mod-tag{background:linear-gradient(135deg,'+rgba(primary,.95)+','+rgba(accent,.80)+')!important}.acct-link.primary{color:'+primary+'!important}input:focus,textarea:focus{border-color:'+rgba(primary,.55)+'!important}';
+  var st=document.createElement('style'); st.id='dynamicSiteColors'; st.textContent=css; document.head.appendChild(st);
+  var homeTitle=document.querySelector('h1.title'); if(homeTitle && /KENTAS LOUNGE/i.test(homeTitle.textContent||'') && c.title) homeTitle.textContent=c.title;
+  var sub=document.querySelector('.hero .subtitle, main .subtitle'); if(sub && /Pink neon landing page|Edit the button links/i.test(sub.textContent||'') && c.subtitle) sub.textContent=c.subtitle;
+  var note=document.querySelector('.hero .glassNote, main .glassNote'); if(note && /Put all HTML files|Tip:/i.test(note.textContent||'') && c.note) note.textContent=c.note;
+  if(sessUser()){var old=document.getElementById('globalLogoutBtn'); if(old) old.remove(); var b=document.createElement('button'); b.id='globalLogoutBtn'; b.type='button'; b.textContent='Log out'; b.style.cssText='position:fixed;top:18px;right:22px;z-index:9999;border:1px solid rgba(255,255,255,.18);background:rgba(14,6,22,.88);color:#fff1fb;border-radius:12px;padding:10px 14px;font-weight:900;cursor:pointer;backdrop-filter:blur(12px);box-shadow:0 12px 36px rgba(0,0,0,.35)'; b.onclick=function(){localStorage.removeItem(SK);location.href="index.html";}; document.body.appendChild(b);}
+})();
+</script>
+
+</body>
+</html>

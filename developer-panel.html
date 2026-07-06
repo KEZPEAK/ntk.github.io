@@ -1,0 +1,224 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Developer Panel - KENTAS LOUNGE</title><style>
+
+    :root{ --bg0:#0b0610; --bg1:#12061a; --pink:#ff4fd8; --pink2:#ff2aa1; --text:#fff1fb; --muted:rgba(255,241,251,.78); --stroke:rgba(255,255,255,.14); --panel:rgba(18,8,24,.58); --panel2:rgba(255,255,255,.05); }
+    *{box-sizing:border-box} html,body{height:100%}
+    body{ margin:0; font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial; color:var(--text);
+      background: radial-gradient(1100px 650px at 50% 35%,rgba(255,79,216,.18),transparent 55%), radial-gradient(900px 600px at 70% 20%,rgba(255,42,161,.12),transparent 60%), linear-gradient(180deg,var(--bg0),var(--bg1)); overflow-x:hidden; }
+    body:before{ content:""; position:fixed; inset:0; background:radial-gradient(1200px 800px at 50% 40%,transparent 35%,rgba(0,0,0,.60) 100%); pointer-events:none; z-index:0; }
+    canvas{ position:fixed; inset:0; width:100%; height:100%; z-index:0; opacity:.9; pointer-events:none; }
+    header{ position:fixed; top:0; left:0; right:0; display:flex; align-items:center; justify-content:space-between; padding:18px 22px; z-index:20; }
+    .logoMark{ width:34px; height:34px; border-radius:10px; background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),transparent 45%),linear-gradient(135deg,rgba(255,79,216,.95),rgba(255,42,161,.75)); border:1px solid rgba(255,255,255,.18); box-shadow:0 10px 30px rgba(255,79,216,.18); }
+    nav{ display:flex; gap:18px; align-items:center; font-size:13px; text-transform:uppercase; letter-spacing:.12em; }
+    nav a{ color:rgba(255,241,251,.86); text-decoration:none; padding:8px 10px; border-radius:999px; transition:.2s ease; }
+    nav a:hover{ background:rgba(255,255,255,.06); color:var(--text); }
+    .btn{ appearance:none; border:1px solid var(--stroke); background:rgba(255,255,255,.05); color:var(--text); padding:10px 14px; border-radius:12px; font-weight:900; cursor:pointer; transition:.2s ease; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:10px; }
+    .btn:hover{ transform:translateY(-1px); background:rgba(255,255,255,.07); }
+    .btn.primary{ background:linear-gradient(135deg,rgba(255,79,216,.95),rgba(255,42,161,.80)); border-color:rgba(255,255,255,.20); color:#1a0714; }
+    footer{ position:fixed; left:0; right:0; bottom:0; padding:14px 22px; display:flex; justify-content:center; color:rgba(255,241,251,.55); font-size:12px; letter-spacing:.06em; text-transform:uppercase; z-index:5; }
+    @media(max-width:520px){ nav{display:none;} }
+
+    /* Account dropdown */
+    .brand-btn{
+      display:flex; align-items:center; gap:10px;
+      font-weight:900; letter-spacing:.6px;
+      background:none; border:none; color:var(--text);
+      cursor:pointer; padding:4px 8px 4px 0; border-radius:10px;
+      transition:.2s ease;
+    }
+    .brand-btn:hover{ background: rgba(255,255,255,.06); }
+    .acct-dropdown{
+      position:absolute;
+      top:calc(100% + 10px);
+      left:0;
+      min-width:240px;
+      background: rgba(14,6,22,.96);
+      border:1px solid rgba(255,255,255,.18);
+      border-radius:18px;
+      padding:14px;
+      z-index:100;
+      display:none;
+      backdrop-filter:blur(16px);
+      -webkit-backdrop-filter:blur(16px);
+      box-shadow: 0 24px 60px rgba(0,0,0,.6);
+    }
+    .acct-dropdown.open{ display:block; }
+    .acct-name{
+      font-weight:900; font-size:15px;
+      display:flex; align-items:center; gap:6px;
+      margin-bottom:10px;
+    }
+    .acct-divider{
+      height:1px; background:rgba(255,255,255,.1);
+      margin:10px 0;
+    }
+    .acct-link{
+      display:flex; align-items:center; gap:8px;
+      padding:9px 10px; border-radius:12px;
+      color:var(--text); text-decoration:none;
+      font-size:13px; font-weight:700;
+      transition:.15s ease; cursor:pointer;
+      border:none; background:none; width:100%; text-align:left;
+    }
+    .acct-link:hover{ background:rgba(255,255,255,.07); }
+    .acct-link.danger{ color:#ff9090; }
+    .acct-link.primary{ color:var(--pink); }
+    .socials-section{ margin-top:4px; }
+    .socials-section label{
+      font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+      color:rgba(255,241,251,.5); margin:8px 0 4px;
+    }
+    .social-input-row{ display:flex; gap:6px; margin-bottom:6px; }
+    .social-input-row span{ font-size:12px; color:var(--muted); min-width:62px; padding-top:9px; }
+    .social-input-row input{
+      flex:1; padding:8px 10px; border-radius:10px;
+      border:1px solid rgba(255,255,255,.14); background:rgba(0,0,0,.22);
+      color:var(--text); font-size:12px; outline:none;
+    }
+    .social-input-row input:focus{ border-color:rgba(255,79,216,.5); }
+    .save-socials-btn{
+      width:100%; margin-top:6px; padding:9px;
+      border-radius:11px; border:none;
+      background:linear-gradient(135deg,rgba(255,79,216,.9),rgba(255,42,161,.8));
+      color:#1a0714; font-weight:900; font-size:13px; cursor:pointer;
+    }
+    .save-socials-btn:hover{ opacity:.9; }
+    .save-msg{ font-size:11px; margin-top:5px; min-height:14px; color:#a0ffb0; }
+    .badge{ display:inline-block; font-size:10px; padding:2px 7px; border-radius:999px; font-weight:900; letter-spacing:.04em; vertical-align:middle; margin-left:3px; }
+    .badge-dev{ background:linear-gradient(135deg,rgba(255,79,216,.95),rgba(255,42,161,.80)); color:#1a0714; }
+    .badge-mod{ background:linear-gradient(135deg,rgba(80,180,255,.9),rgba(40,120,255,.8)); color:#fff; }
+    .brand-wrap{ position:relative; }
+
+    main{ min-height:100%; display:grid; place-items:center; padding:120px 22px 70px; position:relative; z-index:1; }
+    .hero{ width:min(1100px,100%); text-align:center; }
+    .title{
+      margin:0; font-weight:1000; letter-spacing:.02em; line-height:.95;
+      font-size:clamp(48px,7.4vw,112px);
+      color:#ff79e8;
+      text-shadow: 0 2px 0 rgba(0,0,0,.35), 0 0 60px rgba(255,79,216,.6), 0 22px 70px rgba(255,79,216,.35);
+      display:inline-block; padding:12px 22px; border-radius:28px;
+      border:1px solid rgba(255,79,216,.3);
+      background: radial-gradient(circle at 30% 20%,rgba(255,79,216,.18),transparent 40%), linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+      backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 26px 76px rgba(0,0,0,.42), 0 0 80px rgba(255,79,216,.15);
+    }
+    .subtitle{ margin:18px auto 0; max-width:760px; color:var(--muted); font-size:clamp(14px,1.4vw,18px); line-height:1.5; }
+    .heroActions{ margin-top:26px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+    .glassNote{ margin:26px auto 0; width:min(760px,100%); padding:14px 16px; border-radius:16px; border:1px solid rgba(255,255,255,.14); background:var(--panel); color:rgba(255,241,251,.84); font-size:13px; line-height:1.5; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+  
+    #navAvatar{ overflow:hidden; position:relative; }
+    #navAvatar img{ width:100%; height:100%; object-fit:cover; border-radius:10px; display:block; }
+  
+
+main{display:block;padding:110px 22px 90px}.admin-wrap{width:min(1120px,100%);margin:0 auto;position:relative;z-index:2}.admin-hero{border:1px solid rgba(255,255,255,.16);background:rgba(18,8,24,.68);backdrop-filter:blur(12px);border-radius:26px;padding:28px;box-shadow:0 24px 70px rgba(0,0,0,.35)}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-top:18px}.card{grid-column:span 6;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.055);border-radius:20px;padding:18px}.card.full{grid-column:1/-1}.card h2{margin:0 0 10px;font-size:18px}.muted{color:var(--muted);font-size:13px;line-height:1.5}label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,241,251,.65);margin:10px 0 6px}input,textarea,select{width:100%;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.26);color:var(--text);border-radius:12px;padding:11px 12px;outline:none}textarea{min-height:110px;resize:vertical}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:8px 11px;background:rgba(255,255,255,.06);font-size:12px}.status{min-height:18px;margin-top:8px;font-size:12px;color:#a0ffb0}.danger{color:#ff9090!important}.user-list,.post-list{display:grid;gap:8px;max-height:330px;overflow:auto;padding-right:4px}.item{border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:10px;background:rgba(0,0,0,.18);display:flex;justify-content:space-between;gap:10px;align-items:center}.item small{color:rgba(255,241,251,.62)}.mod-tag{font-size:10px;font-weight:900;color:#1a0714;background:var(--pink);border-radius:99px;padding:3px 7px;margin-left:5px}@media(max-width:760px){.card{grid-column:1/-1}nav{display:none}}
+</style></head><body><canvas id="fx"></canvas><header>
+        <div class="brand-wrap">
+      <button class="brand-btn" id="brandBtn" aria-haspopup="true" aria-expanded="false">
+        <div class="logoMark" id="navAvatar" aria-hidden="true"></div>
+        <div>Menu</div>
+      </button>
+      <div class="acct-dropdown" id="acctDropdown"></div>
+    </div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="socials.html">Socials</a>
+      <a href="community.html">Community</a>
+      <a href="communities.html">Communities</a>
+      <a href="developer-panel.html">Developer Panel</a>
+    </nav>
+    <div></div>
+  </header><main><section class="admin-wrap"><div class="admin-hero"><div class="row" style="justify-content:space-between"><div><h1 class="title" style="font-size:clamp(34px,5vw,64px);">Developer Panel</h1><p class="subtitle" style="text-align:left;margin-left:0">Full website control for every page, with moderator management and searchable signed-up users.</p></div><span class="pill" id="accessPill">Checking access...</span></div></div><div id="locked" class="glassNote" style="display:none">Developer access only. Log in as <b>@kez</b> to customize the website and manage moderators.</div><div id="panel" class="grid" style="display:none"><div class="card"><h2>Site customization</h2><p class="muted">These settings apply across the whole website. Change the main color and accent color while keeping the same neon style.</p><label>Website title</label><input id="siteTitle"><label>Subtitle</label><textarea id="siteSubtitle"></textarea><label>Glass note</label><input id="siteNote"><label>Main website color</label><input id="primary" type="color" value="#ff4fd8"><label>Accent color</label><input id="accent" type="color" value="#ff2aa1"><div class="row" style="margin-top:12px"><button class="btn primary" id="saveSite">Save customization</button><button class="btn" id="resetSite">Reset</button></div><div class="status" id="siteMsg"></div></div><div class="card"><h2>Moderator panel</h2><p class="muted">Add moderators manually, then remove privileges with the button that appears below.</p><label>Username</label><input id="modName" placeholder="username without @"><div class="row" style="margin-top:12px"><button class="btn primary" id="addMod">Add moderator</button><button class="btn danger" id="removeMod">Remove moderator privileges</button></div><div class="status" id="modMsg"></div><div class="user-list" id="modsList" style="margin-top:12px"></div></div><div class="card full"><h2>User access</h2><p class="muted">Search signed-up users by username or email. You can give or remove moderator privileges, and see when each account signed up.</p><label>Search signed-up users</label><input id="userSearch" placeholder="Search username or email"><div class="user-list" id="usersList" style="margin-top:12px"></div></div><div class="card"><h2>Content control</h2><p class="muted">Review and clear stored community posts.</p><div class="post-list" id="postsList"></div><button class="btn danger" id="clearPosts" style="margin-top:12px">Clear all posts</button><div class="status" id="postMsg"></div></div><div class="card"><h2>Developer tools</h2><div class="row"><button class="btn" id="exportData">Export website data</button><button class="btn danger" id="clearAll">Factory reset local data</button></div><textarea id="dataDump" placeholder="Exported JSON appears here" style="margin-top:12px;min-height:140px"></textarea></div></div></section></main><footer>&copy; <span id="year"></span> KENTAS LOUNGE</footer><script>document.getElementById('year').textContent=new Date().getFullYear();</script><script>
+(function(){
+ const DEV='kez', SK='kentas_session_v1', UK='kentas_users_v1', MK='kentas_mods_v1', PK='kentas_posts_v1', CK='kentas_communities_v1', CPK='kentas_cposts_v1', CFG='kentas_site_config_v1';
+ const $=id=>document.getElementById(id); const esc=s=>String(s||'').replace(/[&<>\"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+ function json(k,d){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d));}catch(e){return d;}}
+ function sessionUser(){let sess=json(SK,null), st=json(UK,{usersByEmail:{},emailByUsername:{}}); return sess&&sess.email&&st.usersByEmail[sess.email]?st.usersByEmail[sess.email].username:null;}
+ function fmt(ts){return ts?new Date(ts).toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'Unknown signup date';}
+ const uname=sessionUser(), isDev=uname===DEV; $('accessPill').textContent=isDev?'Developer access granted':'Developer only'; $('accessPill').style.color=isDev?'#a0ffb0':'#ff9090'; $('locked').style.display=isDev?'none':'block'; $('panel').style.display=isDev?'grid':'none'; if(!isDev) return;
+ function mods(){return json(MK,[]).filter(Boolean)}
+ function saveMods(a){localStorage.setItem(MK,JSON.stringify([...new Set(a.map(x=>String(x).trim()).filter(Boolean).filter(x=>x!==DEV))])); renderMods(); renderUsers();}
+ function toggleMod(u){let m=mods(); if(m.includes(u)){saveMods(m.filter(x=>x!==u)); $('modMsg').textContent='@'+u+' moderator privileges removed.';}else{saveMods(m.concat([u])); $('modMsg').textContent='@'+u+' is now a moderator.';}}
+ function renderMods(){let a=mods(); $('modsList').innerHTML=a.length?a.map(m=>`<div class="item"><b>@${esc(m)} <span class="mod-tag">MOD</span></b><button class="btn danger" data-rem="${esc(m)}">Remove moderator privileges</button></div>`).join(''):'<p class="muted">No moderators yet.</p>'; document.querySelectorAll('[data-rem]').forEach(b=>b.onclick=()=>toggleMod(b.dataset.rem));}
+ function users(){let st=json(UK,{usersByEmail:{}}); return Object.entries(st.usersByEmail||{}).map(([email,u])=>({email,username:u.username||'',joinedAt:u.joinedAt||u.createdAt||null})).filter(u=>u.username);}
+ function renderUsers(){let q=($('userSearch').value||'').toLowerCase(); let m=mods(); let arr=users().filter(u=>!q||u.username.toLowerCase().includes(q)||u.email.toLowerCase().includes(q)); $('usersList').innerHTML=arr.length?arr.map(u=>{let isM=m.includes(u.username); return `<div class="item"><div><b>@${esc(u.username)}</b>${isM?'<span class="mod-tag">MOD</span>':''}<br><small>${esc(u.email)}</small><br><small>Signed up: ${esc(fmt(u.joinedAt))}</small></div><button class="btn ${isM?'danger':'primary'}" data-toggle="${esc(u.username)}">${isM?'Remove moderator privileges':'Give moderator'}</button></div>`}).join(''):'<p class="muted">No matching signed-up users found.</p>'; document.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>toggleMod(b.dataset.toggle));}
+ function renderPosts(){let posts=json(PK,[]), cposts=json(CPK,{}); let flat=posts.map((p,i)=>({src:'Community',i,text:p.text||p.body||'',by:p.username||p.user||''})); Object.keys(cposts||{}).forEach(k=>(cposts[k]||[]).forEach((p,i)=>flat.push({src:k,i,text:p.text||p.body||'',by:p.username||p.user||''}))); $('postsList').innerHTML=flat.length?flat.slice(-30).reverse().map(p=>`<div class="item"><div><b>${esc(p.src)}</b> <small>@${esc(p.by)}</small><br><small>${esc(String(p.text).slice(0,120))}</small></div></div>`).join(''):'<p class="muted">No posts stored.</p>';}
+ function loadCfg(){let c=json(CFG,{title:'KENTAS LOUNGE',subtitle:'Pink neon landing page. Edit the button links below to your own.',note:'Tip: Put all HTML files in the same folder when you upload.',primary:'#ff4fd8',accent:'#ff2aa1'}); $('siteTitle').value=c.title; $('siteSubtitle').value=c.subtitle; $('siteNote').value=c.note; $('primary').value=c.primary||c.accent||'#ff4fd8'; $('accent').value=c.accent||'#ff2aa1';}
+ $('userSearch').oninput=renderUsers;
+ $('addMod').onclick=()=>{let u=$('modName').value.trim().replace(/^@/,''); if(!u||u===DEV){$('modMsg').textContent='Enter a valid non-developer username.';return;} saveMods(mods().concat([u])); $('modMsg').textContent='@'+u+' added as moderator.'; $('modName').value='';};
+ $('removeMod').onclick=()=>{let u=$('modName').value.trim().replace(/^@/,''); saveMods(mods().filter(x=>x!==u)); $('modMsg').textContent='@'+u+' moderator privileges removed if they had them.';};
+ $('saveSite').onclick=()=>{localStorage.setItem(CFG,JSON.stringify({title:$('siteTitle').value,subtitle:$('siteSubtitle').value,note:$('siteNote').value,primary:$('primary').value,accent:$('accent').value})); applyLiveCustomization(); $('siteMsg').textContent='Website customization saved and applied instantly.';};
+ function applyLiveCustomization(){
+   var primary=$('primary').value||'#ff4fd8', accent=$('accent').value||'#ff2aa1';
+   function shade(hex,p){hex=String(hex||'#ff4fd8').replace('#',''); if(hex.length===3) hex=hex.split('').map(x=>x+x).join(''); var n=parseInt(hex,16),r=(n>>16)&255,g=(n>>8)&255,b=n&255; r=Math.max(0,Math.min(255,Math.round(r+(p<0?r:255-r)*p))); g=Math.max(0,Math.min(255,Math.round(g+(p<0?g:255-g)*p))); b=Math.max(0,Math.min(255,Math.round(b+(p<0?b:255-b)*p))); return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);}
+   function rgba(hex,a){hex=String(hex||'#ff4fd8').replace('#',''); if(hex.length===3) hex=hex.split('').map(x=>x+x).join(''); var n=parseInt(hex,16); return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';}
+   document.documentElement.style.setProperty('--pink',primary); document.documentElement.style.setProperty('--pink2',accent); document.documentElement.style.setProperty('--site-primary',primary); document.documentElement.style.setProperty('--site-accent',accent);
+   var old=document.getElementById('dynamicSiteColors'); if(old) old.remove();
+   var css='body{background:radial-gradient(1100px 650px at 50% 35%,'+rgba(primary,.18)+',transparent 55%),radial-gradient(900px 600px at 70% 20%,'+rgba(accent,.12)+',transparent 60%),linear-gradient(180deg,var(--bg0),var(--bg1))!important}.title{color:'+shade(primary,.18)+'!important;text-shadow:0 2px 0 rgba(0,0,0,.35),0 0 60px '+rgba(primary,.6)+',0 22px 70px '+rgba(primary,.35)+'!important;border-color:'+rgba(primary,.3)+'!important;background:radial-gradient(circle at 30% 20%,'+rgba(primary,.18)+',transparent 40%),linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02))!important}.btn.primary,.save-socials-btn{background:linear-gradient(135deg,'+rgba(primary,.95)+','+rgba(accent,.80)+')!important}.logoMark{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),transparent 45%),linear-gradient(135deg,'+rgba(primary,.95)+','+rgba(accent,.75)+')!important;box-shadow:0 10px 30px '+rgba(primary,.18)+'!important}.badge-dev,.mod-tag{background:linear-gradient(135deg,'+rgba(primary,.95)+','+rgba(accent,.80)+')!important}.acct-link.primary{color:'+primary+'!important}input:focus,textarea:focus{border-color:'+rgba(primary,.55)+'!important}';
+   var st=document.createElement('style'); st.id='dynamicSiteColors'; st.textContent=css; document.head.appendChild(st);
+ }
+ $('resetSite').onclick=()=>{localStorage.removeItem(CFG); loadCfg(); $('siteMsg').textContent='Customization reset.';};
+ $('clearPosts').onclick=()=>{if(confirm('Clear all community posts stored in this browser?')){localStorage.setItem(PK,'[]');localStorage.setItem(CPK,'{}');renderPosts();$('postMsg').textContent='Posts cleared.';}};
+ $('exportData').onclick=()=>{let out={users:json(UK,{}),mods:mods(),posts:json(PK,[]),communities:json(CK,[]),communityPosts:json(CPK,{}),siteConfig:json(CFG,{})}; $('dataDump').value=JSON.stringify(out,null,2);};
+ $('clearAll').onclick=()=>{if(confirm('Factory reset local website data?')){[UK,MK,PK,CK,CPK,CFG].forEach(k=>localStorage.removeItem(k)); location.reload();}};
+ loadCfg(); renderMods(); renderUsers(); renderPosts();
+})();
+</script><script id="menuDropScript">
+  (function(){
+    var SK='kentas_session_v1',UK='kentas_users_v1',MK='kentas_mods_v1',AVK='kentas_avatars_v1',DEV='kez';
+    function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+    function getSess(){try{return JSON.parse(localStorage.getItem(SK)||'null');}catch{return null;}}
+    function loadU(){try{var r=JSON.parse(localStorage.getItem(UK)||'null');return(r&&r.usersByEmail)?r:{usersByEmail:{},emailByUsername:{}};}catch{return{usersByEmail:{},emailByUsername:{}};}}
+    function loadM(){try{return JSON.parse(localStorage.getItem(MK)||'[]');}catch{return[];}}
+    function loadAv(){try{return JSON.parse(localStorage.getItem(AVK)||'{}');}catch{return{};}}
+    function mkBadge(n){if(n===DEV)return '<span class="badge badge-dev">DEV</span>';if(loadM().includes(n))return '<span class="badge badge-mod">MOD</span>';return '';}
+    // Set nav avatar
+    function setNavAv(uname){
+      var el=document.getElementById('navAvatar'); if(!el) return;
+      var av=loadAv()[uname];
+      if(av&&uname){el.innerHTML='<img src="'+av+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:10px;"/>'; el.style.cssText='background:none;box-shadow:none;border:2px solid rgba(255,79,216,.5);';}
+      else{el.innerHTML=''; el.style.cssText='';}
+    }
+    var sess=getSess(), uname=null;
+    if(sess&&sess.email){var st=loadU(),u=st.usersByEmail[sess.email]; uname=u?(u.username||null):null;}
+    setNavAv(uname);
+    var brandBtn=document.getElementById('brandBtn'),drop=document.getElementById('acctDropdown');
+    if(!brandBtn||!drop) return;
+    function buildDrop(){
+      var av=uname?loadAv()[uname]:null;
+      var avHtml=av?('<img src="'+av+'" style="width:30px;height:30px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid rgba(255,79,216,.45);"/>'):'<span style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,rgba(255,79,216,.85),rgba(255,42,161,.7));display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#1a0714;flex-shrink:0;">'+(uname?esc(uname.slice(0,2).toUpperCase()):'?')+'</span>';
+      if(!uname){
+        drop.innerHTML='<a class="acct-link primary" href="login.html">&#x1F511; Log in</a><a class="acct-link" href="login.html">&#x270F;&#xFE0F; Sign up</a>';
+        return;
+      }
+      drop.innerHTML=
+        '<div style="display:flex;align-items:center;gap:10px;padding:8px 10px 12px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:6px;">'+avHtml+'<div style="font-weight:900;font-size:14px;display:flex;align-items:center;gap:4px;">@'+esc(uname)+mkBadge(uname)+'</div></div>'+
+        '<a class="acct-link" href="profile.html?u='+encodeURIComponent(uname)+'">&#x1F464; My Profile</a>'+
+        '<a class="acct-link" href="edit-profile.html">&#x2699;&#xFE0F; Edit Profile</a>'+
+        '<a class="acct-link" href="community.html">&#x1F4AC; Community</a>'+
+        '<div style="height:1px;background:rgba(255,255,255,.1);margin:6px 0;"></div>'+
+        '<button class="acct-link danger" id="dropLogout">&#x1F6AA; Log out</button>';
+      document.getElementById('dropLogout').onclick=function(){localStorage.removeItem(SK);window.location.href='index.html';};
+    }
+    brandBtn.addEventListener('click',function(e){e.stopPropagation();var o=drop.classList.toggle('open');brandBtn.setAttribute('aria-expanded',o);if(o)buildDrop();});
+    document.addEventListener('click',function(e){if(!drop.contains(e.target)&&e.target!==brandBtn){drop.classList.remove('open');brandBtn.setAttribute('aria-expanded','false');}});
+  })();
+  </script>
+<script id="globalSiteTools">
+(function(){
+  var SK='kentas_session_v1',UK='kentas_users_v1',CFG='kentas_site_config_v1';
+  function j(k,d){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d));}catch(e){return d;}}
+  function shade(hex,p){hex=String(hex||'#ff4fd8').replace('#',''); if(hex.length===3) hex=hex.split('').map(x=>x+x).join(''); var n=parseInt(hex,16),r=(n>>16)&255,g=(n>>8)&255,b=n&255; r=Math.max(0,Math.min(255,Math.round(r+(p<0?r:255-r)*p))); g=Math.max(0,Math.min(255,Math.round(g+(p<0?g:255-g)*p))); b=Math.max(0,Math.min(255,Math.round(b+(p<0?b:255-b)*p))); return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);}
+  function rgba(hex,a){hex=String(hex||'#ff4fd8').replace('#',''); if(hex.length===3) hex=hex.split('').map(x=>x+x).join(''); var n=parseInt(hex,16); return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';}
+  function sessUser(){var s=j(SK,null), u=j(UK,{usersByEmail:{}}); return s&&s.email&&u.usersByEmail[s.email]?u.usersByEmail[s.email].username:null;}
+  var c=j(CFG,{title:'KENTAS LOUNGE',subtitle:'Pink neon landing page. Edit the button links below to your own.',note:'Tip: Put all HTML files in the same folder when you upload.',primary:'#ff4fd8',accent:'#ff2aa1'});
+  var primary=c.primary||c.accent||'#ff4fd8', accent=c.accent||shade(primary,-.18);
+  document.documentElement.style.setProperty('--pink',primary); document.documentElement.style.setProperty('--pink2',accent);
+  document.documentElement.style.setProperty('--site-primary',primary); document.documentElement.style.setProperty('--site-accent',accent);
+  var css='body{background:radial-gradient(1100px 650px at 50% 35%,'+rgba(primary,.18)+',transparent 55%),radial-gradient(900px 600px at 70% 20%,'+rgba(accent,.12)+',transparent 60%),linear-gradient(180deg,var(--bg0),var(--bg1))!important}.title{color:'+shade(primary,.18)+'!important;text-shadow:0 2px 0 rgba(0,0,0,.35),0 0 60px '+rgba(primary,.6)+',0 22px 70px '+rgba(primary,.35)+'!important;border-color:'+rgba(primary,.3)+'!important;background:radial-gradient(circle at 30% 20%,'+rgba(primary,.18)+',transparent 40%),linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02))!important}.btn.primary,.save-socials-btn{background:linear-gradient(135deg,'+rgba(primary,.95)+','+rgba(accent,.80)+')!important}.logoMark{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),transparent 45%),linear-gradient(135deg,'+rgba(primary,.95)+','+rgba(accent,.75)+')!important;box-shadow:0 10px 30px '+rgba(primary,.18)+'!important}.badge-dev,.mod-tag{background:linear-gradient(135deg,'+rgba(primary,.95)+','+rgba(accent,.80)+')!important}.acct-link.primary{color:'+primary+'!important}input:focus,textarea:focus{border-color:'+rgba(primary,.55)+'!important}';
+  var st=document.createElement('style'); st.id='dynamicSiteColors'; st.textContent=css; document.head.appendChild(st);
+  var homeTitle=document.querySelector('h1.title'); if(homeTitle && /KENTAS LOUNGE/i.test(homeTitle.textContent||'') && c.title) homeTitle.textContent=c.title;
+  var sub=document.querySelector('.hero .subtitle, main .subtitle'); if(sub && /Pink neon landing page|Edit the button links/i.test(sub.textContent||'') && c.subtitle) sub.textContent=c.subtitle;
+  var note=document.querySelector('.hero .glassNote, main .glassNote'); if(note && /Put all HTML files|Tip:/i.test(note.textContent||'') && c.note) note.textContent=c.note;
+  if(sessUser()){var old=document.getElementById('globalLogoutBtn'); if(old) old.remove(); var b=document.createElement('button'); b.id='globalLogoutBtn'; b.type='button'; b.textContent='Log out'; b.style.cssText='position:fixed;top:18px;right:22px;z-index:9999;border:1px solid rgba(255,255,255,.18);background:rgba(14,6,22,.88);color:#fff1fb;border-radius:12px;padding:10px 14px;font-weight:900;cursor:pointer;backdrop-filter:blur(12px);box-shadow:0 12px 36px rgba(0,0,0,.35)'; b.onclick=function(){localStorage.removeItem(SK);location.href="index.html";}; document.body.appendChild(b);}
+})();
+</script>
+</body></html>

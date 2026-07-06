@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Community • KENTAS LOUNGE</title>
+  <style>
+    :root{
+      --bg0:#0b0610;
+      --bg1:#12061a;
+      --pink:#ff4fd8;
+      --pink2:#ff2aa1;
+      --text:#fff1fb;
+      --muted:rgba(255,241,251,.78);
+      --stroke:rgba(255,255,255,.14);
+      --panel:rgba(18,8,24,.58);
+      --panel2:rgba(255,255,255,.05);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1100px 650px at 50% 35%, rgba(255,79,216,.18), transparent 55%),
+        radial-gradient(900px 600px at 70% 20%, rgba(255,42,161,.12), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+    }
+    body:before{
+      content:"";
+      position:fixed; inset:0;
+      background: radial-gradient(1200px 800px at 50% 40%, transparent 35%, rgba(0,0,0,.60) 100%);
+      pointer-events:none;
+      z-index:0;
+    }
+    canvas{ position:fixed; inset:0; width:100%; height:100%; z-index:0; opacity:.9; pointer-events:none; }
+    header{
+      position:fixed; top:0; left:0; right:0;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:18px 22px; z-index:10;
+    }
+    .brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.6px}
+    .logoMark{
+      width:34px;height:34px;border-radius:10px;
+      background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.35), transparent 45%),
+        linear-gradient(135deg, rgba(255,79,216,.95), rgba(255,42,161,.75));
+      border:1px solid rgba(255,255,255,.18);
+      box-shadow:0 10px 30px rgba(255,79,216,.18);
+    }
+    nav{ display:flex; gap:18px; align-items:center; font-size:13px; text-transform:uppercase; letter-spacing:.12em; }
+    nav a{ color:rgba(255,241,251,.86); text-decoration:none; padding:8px 10px; border-radius:999px; transition:.2s ease; }
+    nav a:hover{ background: rgba(255,255,255,.06); color:var(--text); }
+    .btn{
+      appearance:none; border:1px solid var(--stroke); background: rgba(255,255,255,.05);
+      color:var(--text); padding:10px 14px; border-radius:12px; font-weight:900;
+      cursor:pointer; transition:.2s ease; text-decoration:none;
+      display:inline-flex; align-items:center; justify-content:center; gap:10px;
+    }
+    .btn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.07); }
+    .btn.primary{ background: linear-gradient(135deg, rgba(255,79,216,.95), rgba(255,42,161,.80)); border-color: rgba(255,255,255,.20); color:#1a0714; }
+    .btn.danger{ border-color: rgba(255,120,120,.22); background: rgba(255,120,120,.08); }
+    .btn.pin-btn{ border-color: rgba(255,150,220,.35); background: rgba(255,100,200,.08); color: #ffb3f0; }
+    .btn.pin-btn.pinned{ background: rgba(255,100,200,.22); }
+    main{
+      min-height:100%; padding:110px 22px 70px; position:relative; z-index:1;
+      display:grid; grid-template-columns: 360px 1fr; gap:16px;
+      width:min(1100px, 100%); margin:0 auto;
+    }
+    .card{
+      border:1px solid rgba(255,255,255,.16); background: var(--panel);
+      border-radius:22px; padding:16px; backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px); box-shadow: 0 26px 76px rgba(0,0,0,.42);
+    }
+    .title{ margin:0; font-weight:1000; letter-spacing:.02em; font-size:22px; }
+    .sub{ margin:8px 0 0; color:var(--muted); font-size:13px; line-height:1.5; }
+    label{ display:block; margin:10px 0 6px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:rgba(255,241,251,.78); }
+    input, textarea{
+      width:100%; padding:12px 12px; border-radius:14px;
+      border:1px solid rgba(255,255,255,.14); background: rgba(0,0,0,.18);
+      color: var(--text); outline: none;
+    }
+    textarea{ min-height:110px; resize:vertical; }
+    input:focus, textarea:focus{ border-color: rgba(255,79,216,.55); box-shadow: 0 0 0 3px rgba(255,79,216,.18); }
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:12px; }
+    .who{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      padding:10px 12px; border-radius:16px; border:1px solid rgba(255,255,255,.14);
+      background: var(--panel2); margin-top:12px;
+    }
+    .pill{
+      font-size:12px; padding:6px 10px; border-radius:999px;
+      background: linear-gradient(135deg, rgba(255,79,216,.92), rgba(255,42,161,.80));
+      color:#1a0714; border:1px solid rgba(255,255,255,.20); white-space:nowrap; font-weight:1000;
+    }
+    .badge{
+      display:inline-block; font-size:10px; padding:2px 7px; border-radius:999px;
+      font-weight:900; letter-spacing:.04em; vertical-align:middle; margin-left:4px;
+    }
+    .badge-dev{ background:linear-gradient(135deg,rgba(255,79,216,.95),rgba(255,42,161,.80)); color:#1a0714; }
+    .badge-mod{ background:linear-gradient(135deg,rgba(80,180,255,.9),rgba(40,120,255,.8)); color:#fff; }
+    .feedHeader{ display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom:10px; }
+    .post{ border:1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); border-radius:18px; padding:14px; margin-top:12px; }
+    .post.pinned-post{ border-color: rgba(255,130,220,.4); background: rgba(255,100,200,.05); }
+    .pin-label{
+      display:inline-flex; align-items:center; gap:5px;
+      font-size:11px; font-weight:900; color:#ffb3f0; letter-spacing:.06em;
+      text-transform:uppercase; margin-bottom:8px;
+    }
+    .postTop{ display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+    .postActions{ display:flex; gap:6px; flex-wrap:wrap; }
+    .postTitle{ margin:0; font-weight:1000; font-size:16px; letter-spacing:.01em; }
+    .meta{ margin-top:6px; color: rgba(255,241,251,.68); font-size:12px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .postBody{ margin-top:10px; color: rgba(255,241,251,.88); font-size:13px; line-height:1.55; white-space:pre-wrap; }
+    .media{ margin-top:10px; border-radius:14px; overflow:hidden; border:1px solid rgba(255,255,255,.12); background: rgba(0,0,0,.18); }
+    .media img{ display:block; width:100%; height:auto; }
+    .media video{ display:block; width:100%; height:auto; }
+    .empty{ margin-top:12px; color: var(--muted); font-size:13px; padding:14px; border-radius:18px; border:1px dashed rgba(255,255,255,.18); background: rgba(255,255,255,.03); }
+    /* Dev Panel */
+    .dev-panel{
+      margin-top:16px; padding:14px; border-radius:16px;
+      border:1px solid rgba(255,79,216,.3); background: rgba(255,79,216,.06);
+    }
+    .dev-panel h3{ margin:0 0 4px; font-size:14px; font-weight:1000; color:var(--pink); }
+    .dev-panel .sub{ margin:0 0 10px; }
+    .dev-panel-row{ display:flex; gap:8px; margin-top:10px; }
+    .dev-panel-row input{ flex:1; }
+    #modMsg{ margin-top:8px; font-size:12px; min-height:16px; }
+    footer{
+      position:fixed; left:0; right:0; bottom:0; padding:14px 22px;
+      display:flex; justify-content:center; color: rgba(255,241,251,.55);
+      font-size:12px; letter-spacing:.06em; text-transform:uppercase; z-index:5;
+    }
+    @media (max-width:980px){ main{ grid-template-columns: 1fr; } }
+    @media (max-width:520px){ nav{ display:none; } }
+  
+    .brand-btn{ display:flex; align-items:center; gap:10px; font-weight:900; letter-spacing:.6px; background:none; border:none; color:var(--text); cursor:pointer; padding:4px 8px 4px 0; border-radius:10px; transition:.2s ease; }
+    .brand-btn:hover{ background:rgba(255,255,255,.06); }
+    .acct-dropdown{ position:absolute; top:calc(100% + 10px); left:0; min-width:240px; background:rgba(14,6,22,.96); border:1px solid rgba(255,255,255,.18); border-radius:18px; padding:14px; z-index:100; display:none; backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); box-shadow:0 24px 60px rgba(0,0,0,.6); }
+    .acct-dropdown.open{ display:block; }
+    .acct-name{ font-weight:900; font-size:15px; display:flex; align-items:center; gap:6px; margin-bottom:10px; }
+    .acct-divider{ height:1px; background:rgba(255,255,255,.1); margin:10px 0; }
+    .acct-link{ display:flex; align-items:center; gap:8px; padding:9px 10px; border-radius:12px; color:var(--text); text-decoration:none; font-size:13px; font-weight:700; transition:.15s ease; cursor:pointer; border:none; background:none; width:100%; text-align:left; }
+    .acct-link:hover{ background:rgba(255,255,255,.07); }
+    .acct-link.danger{ color:#ff9090; }
+    .acct-link.primary{ color:var(--pink); }
+    .socials-section label{ font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:rgba(255,241,251,.5); margin:8px 0 4px; display:block; }
+    .social-input-row{ display:flex; gap:6px; margin-bottom:6px; align-items:center; }
+    .social-input-row span{ font-size:12px; color:var(--muted); min-width:62px; }
+    .social-input-row input{ flex:1; padding:8px 10px; border-radius:10px; border:1px solid rgba(255,255,255,.14); background:rgba(0,0,0,.22); color:var(--text); font-size:12px; outline:none; }
+    .social-input-row input:focus{ border-color:rgba(255,79,216,.5); }
+    .save-socials-btn{ width:100%; margin-top:6px; padding:9px; border-radius:11px; border:none; background:linear-gradient(135deg,rgba(255,79,216,.9),rgba(255,42,161,.8)); color:#1a0714; font-weight:900; font-size:13px; cursor:pointer; }
+    .save-msg{ font-size:11px; margin-top:5px; min-height:14px; color:#a0ffb0; }
+    .brand-wrap{ position:relative; }
+    .username-link{ color:inherit; text-decoration:none; font-weight:700; }
+    .username-link:hover{ text-decoration:underline; color:var(--pink); }
+  
+    #navAvatar{ overflow:hidden; position:relative; }
+    #navAvatar img{ width:100%; height:100%; object-fit:cover; border-radius:10px; display:block; }
+  
+    .comm-source-tag{ display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:999px; background:rgba(255,79,216,.12); border:1px solid rgba(255,79,216,.25); color:var(--pink); font-size:11px; font-weight:700; text-decoration:none; transition:.15s; }
+    .comm-source-tag:hover{ background:rgba(255,79,216,.22); }
+</style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+  <header>
+        <div class="brand-wrap">
+      <button class="brand-btn" id="brandBtn" aria-haspopup="true" aria-expanded="false">
+        <div class="logoMark" id="navAvatar" aria-hidden="true"></div>
+        <div>Menu</div>
+      </button>
+      <div class="acct-dropdown" id="acctDropdown"></div>
+    </div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="socials.html">Socials</a>
+      <a href="community.html">Community</a>
+      <a href="communities.html">Communities</a>
+      <a href="developer-panel.html">Developer Panel</a>
+    </nav>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <a class="btn" id="authBtn" href="login.html">Log in</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left: Create post + Dev Panel -->
+    <section class="card">
+      <h1 class="title">Create a post</h1>
+      <p class="sub">Share CS2 tips, lineups, tricks, clips, and screenshots.</p>
+
+      <div class="who">
+        <div>
+          <div style="font-weight:1000;">Posting as</div>
+          <div class="sub" id="postingAs">Loading…</div>
+        </div>
+        <div class="pill" id="userPill">@user</div>
+      </div>
+
+      <form id="postForm">
+        <label for="pTitle">Title</label>
+        <input id="pTitle" maxlength="120" placeholder="e.g. Mirage Window smoke from T spawn" required />
+        <label for="pText">Text</label>
+        <textarea id="pText" placeholder="Explain the steps, crosshair placement, timing, etc."></textarea>
+        <input id="pMedia" type="file" accept="image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm,video/ogg,video/quicktime" style="display:none" />
+        <div id="mediaPreview" style="display:none;margin-top:12px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.18);position:relative;">
+          <img id="previewImg" style="display:none;width:100%;height:auto;" />
+          <video id="previewVid" style="display:none;width:100%;height:auto;" controls muted></video>
+          <button type="button" id="removeMedia" style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:999px;width:28px;height:28px;cursor:pointer;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center;">&#x2715;</button>
+        </div>
+        <div class="row">
+          <button class="btn primary" type="submit">Post</button>
+          <button class="btn" type="button" id="addMediaBtn" title="Add image / GIF / video" style="font-size:22px;font-weight:400;padding:6px 18px;line-height:1;">+</button>
+        </div>
+        <p class="sub" style="margin-top:10px;">Demo note: uploads are stored in your browser only. Keep videos short or they may not save.</p>
+      </form>
+
+      <div class="row" style="margin-top:14px;">
+        <button class="btn danger" id="signOutBtn" type="button">Sign out</button>
+      </div>
+
+      <!-- DEV PANEL: only shown to KEZ -->
+      <div class="dev-panel" id="devPanel" style="display:none;">
+        <h3>&#x1F451; Developer Panel</h3>
+        <p class="sub">Manage moderators for your community.</p>
+        <div class="dev-panel-row">
+          <input id="modUsername" placeholder="Enter username" maxlength="20" />
+          <button class="btn primary" type="button" id="addModBtn">Make MOD</button>
+          <button class="btn danger" type="button" id="removeModBtn">Remove MOD</button>
+        </div>
+        <div id="modMsg"></div>
+        <div id="modList" style="margin-top:10px;font-size:12px;color:var(--muted);"></div>
+      </div>
+    </section>
+
+    <!-- Right: Feed -->
+    <section class="card">
+      <div class="feedHeader">
+        <div>
+          <h2 class="title" style="margin:0;">Community</h2>
+          <p class="sub" style="margin:8px 0 0;">Newest posts first.</p>
+        </div>
+        <button class="btn" id="clearAllBtn" type="button">Clear feed</button>
+      </div>
+      <div id="feed"></div>
+    </section>
+  </main>
+
+  <footer>&copy; <span id="year"></span> KENTAS LOUNGE</footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const USERS_KEY  = 'kentas_users_v1';
+    const SESSION_KEY = 'kentas_session_v1';
+    const POSTS_KEY  = 'kentas_posts_v1';
+    const MODS_KEY   = 'kentas_mods_v1';
+    const DEV_USERNAME = 'kez';
+
+    // ---- Storage helpers ----
+    function loadUsersStore(){
+      try{
+        const r = JSON.parse(localStorage.getItem(USERS_KEY)||'null');
+        if(r&&r.usersByEmail&&r.emailByUsername) return r;
+        return {usersByEmail:{},emailByUsername:{}};
+      }catch{return {usersByEmail:{},emailByUsername:{}};}
+    }
+    function getSession(){
+      try{return JSON.parse(localStorage.getItem(SESSION_KEY)||'null');}catch{return null;}
+    }
+    function clearSession(){ localStorage.removeItem(SESSION_KEY); }
+    function loadPosts(){
+      try{return JSON.parse(localStorage.getItem(POSTS_KEY)||'[]');}catch{return [];}
+    }
+    function savePosts(p){ localStorage.setItem(POSTS_KEY,JSON.stringify(p)); }
+    const CPOSTS_KEY = 'kentas_cposts_v1';
+    const COMMS_KEY  = 'kentas_communities_v1';
+    function loadCPosts(){ try{return JSON.parse(localStorage.getItem(CPOSTS_KEY)||'[]');}catch{return[];} }
+    function loadComms(){ try{return JSON.parse(localStorage.getItem(COMMS_KEY)||'{}');}catch{return{};} }
+
+    function loadMods(){
+      try{return JSON.parse(localStorage.getItem(MODS_KEY)||'[]');}catch{return [];}
+    }
+    function saveMods(m){ localStorage.setItem(MODS_KEY,JSON.stringify(m)); }
+
+    function escapeHtml(s){
+      return String(s||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;');
+    }
+    function fileToDataURL(file){
+      return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});
+    }
+    function formatTime(ts){
+      return new Date(ts).toLocaleString(undefined,{year:'numeric',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+    }
+
+    // ---- Auth check ----
+    const session = getSession();
+    if(!session?.email){ window.location.href='login.html'; }
+    const store = loadUsersStore();
+    const user  = store.usersByEmail[session.email];
+    if(!user){ window.location.href='login.html'; }
+
+    const username = user.username||'user';
+    const isDev = username === DEV_USERNAME;
+    const isMod = ()=> loadMods().includes(username);
+    const canModerate = ()=> isDev || isMod();
+
+    // ---- Header auth button ----
+    (function(){
+      const btn = document.getElementById('authBtn');
+      btn.textContent = 'Log out';
+      btn.removeAttribute('href');
+      btn.addEventListener('click',()=>{ localStorage.removeItem(SESSION_KEY); window.location.href='index.html'; });
+    })();
+
+    // ---- User pill ----
+    document.getElementById('postingAs').textContent = session.email;
+    (function(){
+      let badge = '';
+      if(isDev) badge = '<span class="badge badge-dev">DEV</span>';
+      else if(isMod()) badge = '<span class="badge badge-mod">MOD</span>';
+      document.getElementById('userPill').innerHTML = '@'+escapeHtml(username)+badge;
+    })();
+
+    // ---- Dev panel ----
+    if(isDev){
+      document.getElementById('devPanel').style.display='block';
+      renderModList();
+
+      document.getElementById('addModBtn').addEventListener('click',()=>{
+        const u = document.getElementById('modUsername').value.trim();
+        if(!u){ setModMsg('Enter a username.','err'); return; }
+        if(u===DEV_USERNAME){ setModMsg('That is the developer account.','err'); return; }
+        const s2=loadUsersStore();
+        if(!s2.emailByUsername[u]){ setModMsg('Username not found.','err'); return; }
+        const mods=loadMods();
+        if(mods.includes(u)){ setModMsg('@'+u+' is already a moderator.','err'); return; }
+        mods.push(u); saveMods(mods);
+        setModMsg('@'+u+' is now a moderator!','ok');
+        document.getElementById('modUsername').value='';
+        renderModList(); render();
+      });
+
+      document.getElementById('removeModBtn').addEventListener('click',()=>{
+        const u = document.getElementById('modUsername').value.trim();
+        if(!u){ setModMsg('Enter a username.','err'); return; }
+        const mods=loadMods().filter(m=>m!==u);
+        saveMods(mods);
+        setModMsg('@'+u+" removed from moderators.",'ok');
+        document.getElementById('modUsername').value='';
+        renderModList(); render();
+      });
+    }
+
+    function setModMsg(msg,type){
+      const el=document.getElementById('modMsg');
+      el.textContent=msg;
+      el.style.color=type==='ok'?'#a0ffb0':'#ff9090';
+    }
+    function renderModList(){
+      const el=document.getElementById('modList');
+      const mods=loadMods();
+      el.textContent = mods.length ? 'Current mods: @'+mods.join(', @') : 'No moderators yet.';
+    }
+
+    // ---- Feed render ----
+    const feedEl = document.getElementById('feed');
+
+    function roleBadge(uname){
+      if(uname===DEV_USERNAME) return '<span class="badge badge-dev">DEV</span>';
+      if(loadMods().includes(uname)) return '<span class="badge badge-mod">MOD</span>';
+      return '';
+    }
+
+    function render(){
+      // Merge regular posts + community posts
+      const regularPosts = loadPosts();
+      const comms = loadComms();
+      const communityPosts = loadCPosts().map(function(p){
+        const comm = comms[p.communityId] || {};
+        return Object.assign({}, p, {
+          _isCommunityPost: true,
+          _commName: comm.name || p.communityId,
+          _commId: p.communityId,
+          _commIcon: comm.icon || '\uD83D\uDDE8',
+          email: '' // community posts don't have email
+        });
+      });
+      let posts = regularPosts.concat(communityPosts);
+      // Pinned first, then newest
+      const pinned = posts.filter(p=>p.pinned).sort((a,b)=>b.createdAt-a.createdAt);
+      const rest   = posts.filter(p=>!p.pinned).sort((a,b)=>b.createdAt-a.createdAt);
+      posts = [...pinned,...rest];
+
+      if(!posts.length){
+        feedEl.innerHTML='<div class="empty">No posts yet. Be the first to share a CS2 tip or clip.</div>';
+        return;
+      }
+
+      feedEl.innerHTML = posts.map(p=>{
+        const badge = roleBadge(p.username);
+        const profileUrl = 'profile.html?u='+encodeURIComponent(p.username);
+        const avHtml = typeof window._mkAvatarHtml==='function' ? window._mkAvatarHtml(p.username,24) : '';
+        const uLink = '<a class="username-link" href="'+profileUrl+'">'+avHtml+' @'+escapeHtml(p.username)+'</a>';
+        const commTag = p._isCommunityPost ? '<a href="community-page.html?id='+encodeURIComponent(p._commId)+'" class="comm-source-tag">'+p._commIcon+' '+escapeHtml(p._commName)+'</a>' : '';
+        const meta  = uLink+badge+(commTag?' &bull; '+commTag:'')+' &bull; '+formatTime(p.createdAt);
+        let mediaHtml='';
+        if(p.media?.type==='image') mediaHtml='<div class="media"><img src="'+p.media.dataUrl+'" alt="Post image"/></div>';
+        else if(p.media?.type==='video') mediaHtml='<div class="media"><video controls src="'+p.media.dataUrl+'"></video></div>';
+
+        const canDel = canModerate() || p.email===session.email;
+        const canPin = isDev;
+        const pinLabel = p.pinned ? '<div class="pin-label">&#x1F4CC; Pinned</div>' : '';
+        const pinBtnClass = p.pinned ? 'btn pin-btn pinned' : 'btn pin-btn';
+        const pinBtnText = p.pinned ? 'Unpin' : 'Pin';
+
+        return '<article class="post'+(p.pinned?' pinned-post':'')+'">'
+          +pinLabel
+          +'<div class="postTop">'
+          +'<div><h3 class="postTitle">'+escapeHtml(p.title)+'</h3><div class="meta">'+meta+'</div></div>'
+          +'<div class="postActions">'
+          +(canPin ? '<button class="'+pinBtnClass+'" data-pin="'+p.id+'" type="button">'+pinBtnText+'</button>' : '')
+          +(canDel ? '<button class="btn danger" data-del="'+p.id+'" data-cp="'+(p._isCommunityPost?'1':'0')+'" type="button">Delete</button>' : '')
+          +'</div></div>'
+          +(p.text?'<div class="postBody">'+escapeHtml(p.text)+'</div>':'')
+          +mediaHtml
+          +'</article>';
+      }).join('');
+
+      // Delete handlers
+      document.querySelectorAll('[data-del]').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          const id=btn.getAttribute('data-del');
+          const isCP=btn.getAttribute('data-cp')==='1';
+          if(isCP){ localStorage.setItem(CPOSTS_KEY,JSON.stringify(loadCPosts().filter(p=>p.id!==id))); }
+          else { savePosts(loadPosts().filter(p=>p.id!==id)); }
+          render();
+        });
+      });
+
+      // Pin handlers
+      document.querySelectorAll('[data-pin]').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          const id=btn.getAttribute('data-pin');
+          const posts2=loadPosts().map(p=>p.id===id?{...p,pinned:!p.pinned}:p);
+          savePosts(posts2); render();
+        });
+      });
+    }
+
+    render();
+
+    // ---- Create post ----
+    const postForm   = document.getElementById('postForm');
+    const pTitle     = document.getElementById('pTitle');
+    const pText      = document.getElementById('pText');
+    const pMedia     = document.getElementById('pMedia');
+    const mediaPreview = document.getElementById('mediaPreview');
+    const previewImg = document.getElementById('previewImg');
+    const previewVid = document.getElementById('previewVid');
+    let pendingMedia = null;
+
+    document.getElementById('addMediaBtn').addEventListener('click',()=>pMedia.click());
+    document.getElementById('removeMedia').addEventListener('click',()=>{
+      pMedia.value=''; pendingMedia=null;
+      previewImg.style.display='none'; previewVid.style.display='none'; mediaPreview.style.display='none';
+    });
+    pMedia.addEventListener('change',async()=>{
+      const file=pMedia.files&&pMedia.files[0]; if(!file) return;
+      if(file.size>20*1024*1024){ alert('File too large. Keep it under 20MB.'); pMedia.value=''; return; }
+      const isVideo=file.type.startsWith('video/');
+      const dataUrl=await fileToDataURL(file);
+      pendingMedia={type:isVideo?'video':'image',dataUrl};
+      if(isVideo){ previewImg.style.display='none'; previewVid.src=dataUrl; previewVid.style.display='block'; }
+      else{ previewVid.style.display='none'; previewImg.src=dataUrl; previewImg.style.display='block'; }
+      mediaPreview.style.display='block';
+    });
+
+    postForm.addEventListener('submit',async(e)=>{
+      e.preventDefault();
+      const title=pTitle.value.trim(); if(!title) return;
+      const text=pText.value.trim();
+      const post={
+        id: crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2),
+        createdAt:Date.now(), email:session.email, username, title, text,
+        media:pendingMedia, pinned:false
+      };
+      const posts=loadPosts(); posts.push(post); savePosts(posts);
+      pTitle.value=''; pText.value=''; pMedia.value=''; pendingMedia=null;
+      previewImg.style.display='none'; previewVid.style.display='none'; mediaPreview.style.display='none';
+      render();
+    });
+
+    document.getElementById('signOutBtn').addEventListener('click',()=>{ clearSession(); window.location.href='login.html'; });
+    document.getElementById('clearAllBtn').addEventListener('click',()=>{
+      if(confirm('Clear all local posts on this device?')){ localStorage.removeItem(POSTS_KEY); render(); }
+    });
+
+    // ---- Particles ----
+    const c=document.getElementById('fx'),ctx=c.getContext('2d');let w,h,dpr;
+    function resize(){
+      dpr=Math.max(1,Math.min(2,window.devicePixelRatio||1));
+      w=c.width=Math.floor(innerWidth*dpr); h=c.height=Math.floor(innerHeight*dpr);
+      c.style.width=innerWidth+'px'; c.style.height=innerHeight+'px';
+    }
+    window.addEventListener('resize',resize); resize();
+    const rand=(a,b)=>a+Math.random()*(b-a);
+    const stars=Array.from({length:160},()=>({x:rand(0,1),y:rand(0,1),r:rand(0.4,1.6),s:rand(0.05,0.25),a:rand(0.15,0.9)}));
+    let t=0;
+    function frame(){
+      t+=0.008; ctx.clearRect(0,0,w,h);
+      for(let i=0;i<3;i++){
+        const gx=(0.2+i*0.3)+0.06*Math.sin(t+i*1.7),gy=(0.25+i*0.18)+0.05*Math.cos(t+i*1.2);
+        const R=(0.22+i*0.06)*Math.min(w,h);
+        const g=ctx.createRadialGradient(gx*w,gy*h,0,gx*w,gy*h,R);
+        g.addColorStop(0,'rgba(255,79,216,0.11)'); g.addColorStop(1,'rgba(255,79,216,0)');
+        ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
+      }
+      for(const s of stars){
+        s.y+=s.s*0.0025; if(s.y>1.05){s.y=-0.05;s.x=rand(0,1);}
+        const x=s.x*w,y=s.y*h,tw=0.35+0.65*Math.sin(t*2+s.x*7);
+        ctx.globalAlpha=Math.max(0.05,s.a*tw); ctx.fillStyle='rgba(255,235,250,1)';
+        ctx.beginPath(); ctx.arc(x,y,s.r*dpr,0,Math.PI*2); ctx.fill();
+      }
+      ctx.globalAlpha=1; requestAnimationFrame(frame);
+    }
+    frame();
+  </script>
+
+  <script id="menuDropScript">
+  (function(){
+    var SK='kentas_session_v1',UK='kentas_users_v1',MK='kentas_mods_v1',AVK='kentas_avatars_v1',DEV='kez';
+    function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+    function getSess(){try{return JSON.parse(localStorage.getItem(SK)||'null');}catch{return null;}}
+    function loadU(){try{var r=JSON.parse(localStorage.getItem(UK)||'null');return(r&&r.usersByEmail)?r:{usersByEmail:{},emailByUsername:{}};}catch{return{usersByEmail:{},emailByUsername:{}};}}
+    function loadM(){try{return JSON.parse(localStorage.getItem(MK)||'[]');}catch{return[];}}
+    function loadAv(){try{return JSON.parse(localStorage.getItem(AVK)||'{}');}catch{return{};}}
+    function mkBadge(n){if(n===DEV)return '<span class="badge badge-dev">DEV</span>';if(loadM().includes(n))return '<span class="badge badge-mod">MOD</span>';return '';}
+    // Set nav avatar
+    function setNavAv(uname){
+      var el=document.getElementById('navAvatar'); if(!el) return;
+      var av=loadAv()[uname];
+      if(av&&uname){el.innerHTML='<img src="'+av+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:10px;"/>'; el.style.cssText='background:none;box-shadow:none;border:2px solid rgba(255,79,216,.5);';}
+      else{el.innerHTML=''; el.style.cssText='';}
+    }
+    var sess=getSess(), uname=null;
+    if(sess&&sess.email){var st=loadU(),u=st.usersByEmail[sess.email]; uname=u?(u.username||null):null;}
+    setNavAv(uname);
+    var brandBtn=document.getElementById('brandBtn'),drop=document.getElementById('acctDropdown');
+    if(!brandBtn||!drop) return;
+    function buildDrop(){
+      var av=uname?loadAv()[uname]:null;
+      var avHtml=av?('<img src="'+av+'" style="width:30px;height:30px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid rgba(255,79,216,.45);"/>'):'<span style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,rgba(255,79,216,.85),rgba(255,42,161,.7));display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#1a0714;flex-shrink:0;">'+(uname?esc(uname.slice(0,2).toUpperCase()):'?')+'</span>';
+      if(!uname){
+        drop.innerHTML='<a class="acct-link primary" href="login.html">&#x1F511; Log in</a><a class="acct-link" href="login.html">&#x270F;&#xFE0F; Sign up</a>';
+        return;
+      }
+      drop.innerHTML=
+        '<div style="display:flex;align-items:center;gap:10px;padding:8px 10px 12px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:6px;">'+avHtml+'<div style="font-weight:900;font-size:14px;display:flex;align-items:center;gap:4px;">@'+esc(uname)+mkBadge(uname)+'</div></div>'+
+        '<a class="acct-link" href="profile.html?u='+encodeURIComponent(uname)+'">&#x1F464; My Profile</a>'+
+        '<a class="acct-link" href="edit-profile.html">&#x2699;&#xFE0F; Edit Profile</a>'+
+        '<a class="acct-link" href="community.html">&#x1F4AC; Community</a>'+
+        '<div style="height:1px;background:rgba(255,255,255,.1);margin:6px 0;"></div>'+
+        '<button class="acct-link danger" id="dropLogout">&#x1F6AA; Log out</button>';
+      document.getElementById('dropLogout').onclick=function(){localStorage.removeItem(SK);window.location.href='index.html';};
+    }
+    brandBtn.addEventListener('click',function(e){e.stopPropagation();var o=drop.classList.toggle('open');brandBtn.setAttribute('aria-expanded',o);if(o)buildDrop();});
+    document.addEventListener('click',function(e){if(!drop.contains(e.target)&&e.target!==brandBtn){drop.classList.remove('open');brandBtn.setAttribute('aria-expanded','false');}});
+  })();
+  </script>
+
+<script id="globalSiteTools">
+(function(){
+  var SK='kentas_session_v1',UK='kentas_users_v1',CFG='kentas_site_config_v1';
+  function j(k,d){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d));}catch(e){return d;}}
+  function shade(hex,p){hex=String(hex||'#ff4fd8').replace('#',''); if(hex.length===3) hex=hex.split('').map(x=>x+x).join(''); var n=parseInt(hex,16),r=(n>>16)&255,g=(n>>8)&255,b=n&255; r=Math.max(0,Math.min(255,Math.round(r+(p<0?r:255-r)*p))); g=Math.max(0,Math.min(255,Math.round(g+(p<0?g:255-g)*p))); b=Math.max(0,Math.min(255,Math.round(b+(p<0?b:255-b)*p))); return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);}
+  function rgba(hex,a){hex=String(hex||'#ff4fd8').replace('#',''); if(hex.length===3) hex=hex.split('').map(x=>x+x).join(''); var n=parseInt(hex,16); return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';}
+  function sessUser(){var s=j(SK,null), u=j(UK,{usersByEmail:{}}); return s&&s.email&&u.usersByEmail[s.email]?u.usersByEmail[s.email].username:null;}
+  var c=j(CFG,{title:'KENTAS LOUNGE',subtitle:'Pink neon landing page. Edit the button links below to your own.',note:'Tip: Put all HTML files in the same folder when you upload.',primary:'#ff4fd8',accent:'#ff2aa1'});
+  var primary=c.primary||c.accent||'#ff4fd8', accent=c.accent||shade(primary,-.18);
+  document.documentElement.style.setProperty('--pink',primary); document.documentElement.style.setProperty('--pink2',accent);
+  document.documentElement.style.setProperty('--site-primary',primary); document.documentElement.style.setProperty('--site-accent',accent);
+  var css='body{background:radial-gradient(1100px 650px at 50% 35%,'+rgba(primary,.18)+',transparent 55%),radial-gradient(900px 600px at 70% 20%,'+rgba(accent,.12)+',transparent 60%),linear-gradient(180deg,var(--bg0),var(--bg1))!important}.title{color:'+shade(primary,.18)+'!important;text-shadow:0 2px 0 rgba(0,0,0,.35),0 0 60px '+rgba(primary,.6)+',0 22px 70px '+rgba(primary,.35)+'!important;border-color:'+rgba(primary,.3)+'!important;background:radial-gradient(circle at 30% 20%,'+rgba(primary,.18)+',transparent 40%),linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02))!important}.btn.primary,.save-socials-btn{background:linear-gradient(135deg,'+rgba(primary,.95)+','+rgba(accent,.80)+')!important}.logoMark{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),transparent 45%),linear-gradient(135deg,'+rgba(primary,.95)+','+rgba(accent,.75)+')!important;box-shadow:0 10px 30px '+rgba(primary,.18)+'!important}.badge-dev,.mod-tag{background:linear-gradient(135deg,'+rgba(primary,.95)+','+rgba(accent,.80)+')!important}.acct-link.primary{color:'+primary+'!important}input:focus,textarea:focus{border-color:'+rgba(primary,.55)+'!important}';
+  var st=document.createElement('style'); st.id='dynamicSiteColors'; st.textContent=css; document.head.appendChild(st);
+  var homeTitle=document.querySelector('h1.title'); if(homeTitle && /KENTAS LOUNGE/i.test(homeTitle.textContent||'') && c.title) homeTitle.textContent=c.title;
+  var sub=document.querySelector('.hero .subtitle, main .subtitle'); if(sub && /Pink neon landing page|Edit the button links/i.test(sub.textContent||'') && c.subtitle) sub.textContent=c.subtitle;
+  var note=document.querySelector('.hero .glassNote, main .glassNote'); if(note && /Put all HTML files|Tip:/i.test(note.textContent||'') && c.note) note.textContent=c.note;
+  if(sessUser()){var old=document.getElementById('globalLogoutBtn'); if(old) old.remove(); var b=document.createElement('button'); b.id='globalLogoutBtn'; b.type='button'; b.textContent='Log out'; b.style.cssText='position:fixed;top:18px;right:22px;z-index:9999;border:1px solid rgba(255,255,255,.18);background:rgba(14,6,22,.88);color:#fff1fb;border-radius:12px;padding:10px 14px;font-weight:900;cursor:pointer;backdrop-filter:blur(12px);box-shadow:0 12px 36px rgba(0,0,0,.35)'; b.onclick=function(){localStorage.removeItem(SK);location.href="index.html";}; document.body.appendChild(b);}
+})();
+</script>
+
+</body>
+</html>
